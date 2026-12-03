@@ -39,6 +39,7 @@ jobs:
           find "$DEST" -type d -name __pycache__ -prune -exec rm -rf {} +
           cp -r web/dist "$DEST/web/dist"
           cp requirements.txt iniciar.bat iniciar.sh LICENSE README.md "$DEST/"
+          chmod +x "$DEST/iniciar.sh"
           cd "$STAGE"
           zip -r -q "$GITHUB_WORKSPACE/pitwall-$GITHUB_REF_NAME.zip" pitwall
 

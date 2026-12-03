@@ -8,7 +8,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  reporter: 'list',
+  // En CI, 'github' deja cada fallo como anotación visible en el resumen del workflow.
+  reporter: process.env.CI ? [['github'], ['list']] : 'list',
   outputDir: 'test-results/',
   use: {
     baseURL: BASE_URL,

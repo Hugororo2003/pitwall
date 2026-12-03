@@ -68,7 +68,7 @@ p{font-size:25px;color:#9aa3b0;line-height:1.45;margin-top:26px;max-width:520px}
 <div class="l"><div class="brand"><span></span>pitwall</div><div class="tag">PIT WALL · EN DIRECTO</div>
 <h1>Tu ingeniero de carrera de F1, <b>en tu PC</b>.</h1><p>Tiempos en directo y avisos de estrategia mientras ves la carrera.</p></div>
 <div class="card"><div class="h"><div><div>GP DE CANADÁ 2024</div><b>Vuelta ${lap.lap}/70</b></div><em>VERDE</em></div>${rows}</div>
-<div class="foot">pitwall.vercel.app · gratis · código abierto</div></body></html>`;
+<div class="foot">pitwall-f1-es.vercel.app · gratis · código abierto</div></body></html>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });

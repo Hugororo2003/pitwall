@@ -3,10 +3,19 @@ chcp 65001 >nul
 setlocal EnableExtensions
 cd /d "%~dp0"
 title pitwall
+set "URL=http://127.0.0.1:8000"
+set "RELEASES=https://github.com/Hugororo2003/pitwall/releases/latest"
 
 echo.
 echo === pitwall ===
 echo.
+
+rem --- 0. Si pitwall ya esta funcionando, solo abrimos el navegador ---
+call :probe
+if not errorlevel 1 goto :already_running
+rem Puerto 8000 ocupado por otro programa
+netstat -ano | findstr /R /C:":8000 .*LISTENING" >nul 2>&1
+if not errorlevel 1 goto :port_busy
 
 rem --- 1. Python 3.11 o superior (primero el lanzador py, luego python) ---
 set "PY="
@@ -17,81 +26,126 @@ python -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)" >nul 2
 if not errorlevel 1 set "PY=python"
 if defined PY goto :python_ok
 
-echo No se encontro Python 3.11 o superior.
-echo Descargalo e instalalo desde https://www.python.org/downloads/
-echo Durante la instalacion marca la opcion "Add python.exe to PATH".
+echo No se ha encontrado Python 3.11 o superior en este equipo.
+echo.
+where winget >nul 2>&1
+if errorlevel 1 goto :python_manual
+echo Puedo instalarlo ahora mismo con winget (el instalador oficial de Windows).
+choice /c SN /n /m "Quieres instalar Python 3.12? [S/N] "
+if errorlevel 2 goto :python_manual
+echo.
+echo Instalando Python 3.12 (puede pedirte permiso) ...
+winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements
+if errorlevel 1 goto :python_manual
+echo.
+echo Python se ha instalado correctamente.
+echo CIERRA esta ventana y vuelve a hacer doble clic en iniciar.bat
+echo (hace falta reabrirla para que Windows reconozca Python).
+echo.
+pause
+exit /b 0
+
+:python_manual
+echo.
+echo Instala Python 3.11 o superior desde https://www.python.org/downloads/
+echo Durante la instalacion marca la casilla "Add python.exe to PATH".
+echo Despues vuelve a hacer doble clic en iniciar.bat.
 echo.
 pause
 exit /b 1
 
 :python_ok
-echo Usando Python: %PY%
+echo Python encontrado: %PY%
 
-rem --- 2. Entorno virtual .venv ---
-if exist ".venv\Scripts\python.exe" goto :venv_ok
-echo Creando entorno virtual en .venv ...
+rem --- 2. Entorno virtual .venv (se recrea si esta roto o se movio de sitio) ---
+set "VPY=.venv\Scripts\python.exe"
+if exist "%VPY%" "%VPY%" -c "import sys" >nul 2>&1
+if exist "%VPY%" if not errorlevel 1 goto :venv_ok
+if exist ".venv" rmdir /s /q ".venv" >nul 2>&1
+echo Creando el entorno virtual (solo la primera vez) ...
 %PY% -m venv .venv
 if errorlevel 1 goto :fail_venv
 
 :venv_ok
-set "VPY=.venv\Scripts\python.exe"
-
-rem --- 3. Dependencias de Python (instala o actualiza, en silencio) ---
-echo Comprobando dependencias de Python ...
-"%VPY%" -m pip install -q --disable-pip-version-check -r requirements.txt
+rem --- 3. Dependencias: solo se reinstalan si requirements.txt ha cambiado ---
+if exist ".venv\requirements.instalado.txt" fc /b requirements.txt ".venv\requirements.instalado.txt" >nul 2>&1
+if exist ".venv\requirements.instalado.txt" if not errorlevel 1 goto :deps_ok
+echo Instalando dependencias de Python. Tarda un par de minutos la primera vez ...
+"%VPY%" -m pip install --disable-pip-version-check --progress-bar off -r requirements.txt
 if errorlevel 1 goto :fail_pip
+copy /y requirements.txt ".venv\requirements.instalado.txt" >nul
 
+:deps_ok
 rem --- 4. Panel web compilado (web\dist) ---
-if exist "web\dist\index.html" goto :panel_ok
+if exist "web\dist\app.html" goto :panel_ok
 echo El panel web no esta compilado todavia (falta web\dist).
 where npm >nul 2>&1
 if errorlevel 1 goto :no_npm
-
-echo Instalando dependencias del panel y compilandolo (solo la primera vez) ...
-cd /d "%~dp0web"
+echo Compilando el panel con Node.js (solo la primera vez) ...
+pushd "%~dp0web"
 call npm ci
 if errorlevel 1 goto :fail_npm
 call npm run build
 if errorlevel 1 goto :fail_npm
-cd /d "%~dp0"
-goto :panel_ok
+popd
+if exist "web\dist\app.html" goto :panel_ok
 
-:fail_npm
-cd /d "%~dp0"
+:no_npm
 echo.
-echo Error al compilar el panel web con npm.
-echo Revisa los mensajes anteriores o descarga el zip de la release:
-echo https://github.com/Hugororo2003/pitwall/releases/latest
+echo No se puede compilar el panel: falta Node.js (o no se ha generado web\dist).
+echo Lo mas facil: descarga el zip de la ultima version, que ya lo trae compilado:
+echo   %RELEASES%
+echo (Si prefieres compilarlo tu, instala Node.js 22 desde https://nodejs.org/)
 echo.
 pause
 exit /b 1
 
-:no_npm
+:fail_npm
+popd
 echo.
-echo AVISO: no se encontro npm (Node.js), asi que no se puede compilar el panel.
-echo Opcion 1: instala Node.js desde https://nodejs.org/ y vuelve a ejecutar este archivo.
-echo Opcion 2: descarga el zip de la ultima release, descomprimelo en esta carpeta
-echo          y comprueba que exista web\dist\index.html.
-echo         https://github.com/Hugororo2003/pitwall/releases/latest
+echo Error al compilar el panel con npm. Revisa los mensajes anteriores.
+echo Alternativa: descarga el zip ya compilado: %RELEASES%
 echo.
+pause
+exit /b 1
 
 :panel_ok
-rem --- 5. Abrir el navegador cuando el servidor ya este arrancando ---
-echo Abriendo http://127.0.0.1:8000 en el navegador ...
-start "" /min cmd /c "ping -n 4 127.0.0.1 >nul & start "" "http://127.0.0.1:8000""
+rem --- 5. Abrir el navegador solo cuando el servidor ya responde ---
+start "" /min powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 60;$i++){try{Invoke-WebRequest '%URL%/api/state' -UseBasicParsing -TimeoutSec 1 | Out-Null; Start-Process '%URL%'; exit}catch{Start-Sleep -Milliseconds 500}}"
 
-rem --- 6. Servidor en primer plano (Ctrl+C para parar) ---
-echo Servidor en http://127.0.0.1:8000 (Ctrl+C para parar)
+rem --- 6. Servidor en primer plano ---
+echo.
+echo Arrancando pitwall en %URL%
+echo Se abrira el navegador en unos segundos.
+echo PARA PARARLO: pulsa Ctrl+C o cierra esta ventana.
 echo.
 "%VPY%" -m backend.server
 echo.
-echo El servidor se ha detenido.
+echo El servidor se ha detenido. Si no fue a proposito, revisa los mensajes de arriba.
 pause
 exit /b 0
 
+:already_running
+echo pitwall ya esta funcionando. Abriendo %URL% en el navegador ...
+start "" "%URL%"
+timeout /t 3 >nul
+exit /b 0
+
+:port_busy
+echo El puerto 8000 esta ocupado por otro programa, asi que pitwall no puede arrancar.
+echo Cierra ese programa (o reinicia el equipo) y vuelve a ejecutar iniciar.bat.
+echo Para ver cual es: netstat -ano ^| findstr :8000
+echo.
+pause
+exit /b 1
+
+:probe
+powershell -NoProfile -Command "try{Invoke-WebRequest '%URL%/api/state' -UseBasicParsing -TimeoutSec 2 | Out-Null; exit 0}catch{exit 1}" >nul 2>&1
+exit /b %errorlevel%
+
 :fail_venv
 echo.
-echo No se pudo crear el entorno virtual .venv.
+echo No se pudo crear el entorno virtual (.venv).
 echo Comprueba que Python este bien instalado y vuelve a intentarlo.
 echo.
 pause
@@ -99,7 +153,7 @@ exit /b 1
 
 :fail_pip
 echo.
-echo No se pudieron instalar las dependencias de Python (requirements.txt).
+echo No se pudieron instalar las dependencias de Python.
 echo Comprueba tu conexion a internet y vuelve a intentarlo.
 echo.
 pause

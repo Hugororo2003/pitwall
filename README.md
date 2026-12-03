@@ -2,7 +2,7 @@
 
 Tu ingeniero de carrera de F1, en tu PC: tiempos en directo y avisos de estrategia.
 
-- **Demo:** [pitwall.vercel.app](https://pitwall.vercel.app) (próximamente)
+- **Demo:** [pitwall-f1-es.vercel.app](https://pitwall-f1-es.vercel.app)
 - **Descargar:** [última release](https://github.com/Hugororo2003/pitwall/releases/latest)
 
 ![Panel de pitwall](docs/panel.png)
@@ -21,22 +21,37 @@ Tu ingeniero de carrera de F1, en tu PC: tiempos en directo y avisos de estrateg
   - **Dirección de carrera:** banderas, sanciones e incidentes.
 - **Avisos con notificación del navegador, sonido o voz de radio** (es-ES), como prefieras.
 
-## Empezar
+## Instalación
 
-### Con el zip de la release (Windows, macOS o Linux)
+Solo necesitas **Python 3.11 o superior** (si no lo tienes, en Windows el lanzador te ofrece instalarlo).
 
-1. Descarga `pitwall-<versión>.zip` desde la [última release](https://github.com/Hugororo2003/pitwall/releases/latest) y descomprímelo.
-2. Ejecuta el lanzador:
-   - **Windows:** doble clic en `iniciar.bat`.
-   - **macOS o Linux:** `./iniciar.sh`.
+### Windows
 
-El lanzador crea un entorno virtual en `.venv`, instala las dependencias de Python y abre el panel. La primera vez compila el panel web si no viene ya compilado (necesita Node.js; el zip de la release ya lo incluye).
+1. Descarga `pitwall-<versión>.zip` de la [última versión](https://github.com/Hugororo2003/pitwall/releases/latest).
+2. Descomprímelo (clic derecho > Extraer todo).
+3. Haz doble clic en **`iniciar.bat`**. Se abrirá el panel en tu navegador.
 
-Requisitos: **Python 3.11 o superior**.
+### macOS y Linux
 
-El panel se abre en **http://127.0.0.1:8000**.
+1. Descarga y descomprime el zip de la [última versión](https://github.com/Hugororo2003/pitwall/releases/latest).
+2. Abre una terminal en la carpeta `pitwall` y ejecuta `./iniciar.sh`.
 
-### Desde el código
+### Qué pasa la primera vez
+
+El lanzador crea un entorno virtual (`.venv`) e instala las dependencias de Python. Tarda **un par de minutos** y necesita internet. Las veces siguientes arranca en segundos. Cuando el servidor está listo, abre el panel en **http://127.0.0.1:8000**.
+
+### Cómo pararlo
+
+Pulsa `Ctrl+C` en la ventana del lanzador o simplemente ciérrala.
+
+### Si algo falla
+
+- **«No se encontró Python»:** instálalo desde [python.org](https://www.python.org/downloads/) marcando «Add python.exe to PATH» (en Windows, `iniciar.bat` puede instalarlo por ti con winget; después ciérralo y ábrelo de nuevo).
+- **«El puerto 8000 está ocupado»:** hay otro programa usando ese puerto. Ciérralo y vuelve a ejecutar el lanzador. Si es el propio pitwall, el lanzador solo abre el navegador.
+- **Windows protege el equipo (SmartScreen) o el antivirus avisa:** pulsa «Más información» > «Ejecutar de todas formas». El archivo es un script de texto que puedes revisar antes.
+- **Falta `web/dist`:** has clonado el repositorio en vez de bajar el zip. Descarga el zip de la release, que ya trae el panel compilado, o sigue la sección de desarrollo.
+
+## Para desarrolladores
 
 ```bash
 git clone https://github.com/Hugororo2003/pitwall.git
@@ -52,7 +67,7 @@ cd ..
 .venv\Scripts\python -m backend.server                    # en macOS/Linux: .venv/bin/python -m backend.server
 ```
 
-Requisitos: Python 3.11 o superior y Node.js 22.19 o superior (solo para compilar el panel).
+Requisitos: Python 3.11 o superior y Node.js 22.19 o superior (solo para compilar el panel). Para desarrollar con recarga en caliente y los tests, mira la sección [Desarrollo](#desarrollo).
 
 ## Uso
 
@@ -110,11 +125,11 @@ cd web
 npm run dev        # http://127.0.0.1:5173 (Vite redirige /api y /ws al puerto 8000)
 ```
 
-Demo estática (sin backend):
+Demo estática (sin backend, la que se publica en Vercel):
 
 ```bash
 cd web
-npm run build:demo   # genera web/dist-demo (la demo de Vercel); el panel real sigue en web/dist
+npm run build:demo   # genera web/dist-demo; el panel real sigue en web/dist
 cd ..
 python -m backend.tools.export_demo --year 2024 --country Canada
 ```
@@ -124,7 +139,7 @@ python -m backend.tools.export_demo --year 2024 --country Canada
 CI y releases (GitHub Actions):
 
 - **CI** (`.github/workflows/ci.yml`): en cada push y pull request ejecuta los tests de Python y compila el panel y la demo.
-- **Release** (`.github/workflows/release.yml`): al subir una etiqueta `v*` compila el panel, empaqueta `pitwall-<etiqueta>.zip` y crea la release de GitHub.
+- **Release** (`.github/workflows/release.yml`): al subir una etiqueta `v*` compila el panel (Node 22, `npm run build`), empaqueta `pitwall-<etiqueta>.zip` (carpeta `pitwall/` con backend, `web/dist`, `requirements.txt` y los lanzadores) y crea la release de GitHub.
 
 ## Limitaciones conocidas
 
