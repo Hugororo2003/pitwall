@@ -109,6 +109,10 @@ function rowHtml(r: Row, fastest: number | null): string {
   </tr>`;
 }
 
+const CATEGORY_ES: Record<string, string> = {
+  Flag: 'Bandera', SafetyCar: 'Safety Car', SessionStatus: 'Estado de sesión', Drs: 'DRS', CarEvent: 'Coche', Other: 'Otro',
+};
+
 function renderRaceControl(msgs: Snapshot['race_control']): void {
   if (msgs.length === 0) {
     el.rc.innerHTML = '<li class="empty">Sin avisos todavía</li>';
@@ -118,9 +122,10 @@ function renderRaceControl(msgs: Snapshot['race_control']): void {
     .reverse() // newest first
     .map((m) => {
       const lap = m.lap !== null ? `V${m.lap}` : '';
-      const flag = m.flag ? ` · ${m.flag}` : '';
+      const cat = m.category_es ?? CATEGORY_ES[m.category] ?? m.category;
+      const flag = m.flag ? ` · ${m.flag_es ?? m.flag}` : '';
       const flagClass = m.flag ? `flag-${m.flag.toLowerCase().replace(/\s+/g, '-')}` : '';
-      return `<li class="${flagClass}"><div class="meta">${esc(lap)} ${esc(m.category)}${esc(flag)}</div>${esc(m.message)}</li>`;
+      return `<li class="${flagClass}"><div class="meta">${esc(lap)} ${esc(cat)}${esc(flag)}</div>${esc(m.message_es ?? m.message)}</li>`;
     })
     .join('');
 }

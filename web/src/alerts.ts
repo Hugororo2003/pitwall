@@ -2,6 +2,10 @@
 import { esc } from './format';
 import type { AlertItem } from './types';
 
+const TYPE_LABEL: Record<string, string> = {
+  ventana_parada: 'Ventana de parada', undercut: 'Undercut', parada_barata: 'Parada barata', diferencia: 'Diferencia',
+  neumatico: 'Neumático', meteo: 'Meteo', direccion_carrera: 'Dirección de carrera', pista: 'Pista',
+};
 const PREFS_KEY = 'f1panel.alerts.prefs';
 const MAX_ANNOUNCE = 3; // at most this many new alerts are notified/spoken per snapshot (max-speed replays)
 
@@ -110,7 +114,7 @@ function render(): void {
     .reverse() // newest first
     .map(
       (a) =>
-        `<li class="p-${a.priority}"><div class="meta">V${a.lap} · ${esc(a.priority)} · ${esc(a.type.replace(/_/g, ' '))}</div>${esc(a.text)}</li>`,
+        `<li class="p-${a.priority}"><div class="meta">V${a.lap} · ${esc(a.priority)} · ${esc(TYPE_LABEL[a.type] ?? a.type.replace(/_/g, ' '))}</div>${esc(a.text)}</li>`,
     )
     .join('');
 }

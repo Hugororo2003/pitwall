@@ -25,7 +25,10 @@ body.landing {
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
 .small { font-size: 14px; }
-.wrap { width: min(1080px, 100% - 40px); margin-inline: auto; }
+.wrap { width: min(1080px, 100% - 40px); margin-inline: auto; min-width: 0; }
+html, body.landing { overflow-x: clip; }
+.hero, .sec, .grid > *, .frame { min-width: 0; }
+h1, .lead, p { overflow-wrap: anywhere; }
 a { color: var(--accent-text); text-underline-offset: 3px; }
 a:hover { color: #fff; }
 :focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 3px; }
@@ -109,6 +112,10 @@ pre code { background: none; padding: 0; }
   .hero { padding: 48px 0 40px; }
   .grid, .alerts, .flow { grid-template-columns: 1fr; }
   .btn { width: 100%; text-align: center; }
+  .nav nav a[href="#que-hace"], .nav nav a[href="#usalo"] { display: none; }
+  .nav nav { gap: 4px 14px; }
+  .card, .steps li { padding: 18px; }
+  h2 { flex-wrap: wrap; gap: 6px 14px; }
   .frame iframe { min-height: 420px; }
 }
 @media (prefers-reduced-motion: reduce) {

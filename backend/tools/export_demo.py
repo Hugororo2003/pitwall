@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from ..feed import events as ev
-from ..server.session import ALERT_TAIL, RC_TAIL, Run, build_snapshot, jsonable
+from ..server.session import ALERT_TAIL, RC_TAIL, Run, build_snapshot, jsonable, rc_dict
 
 MAX_BYTES = 3_000_000
 
@@ -67,8 +67,7 @@ def export_frames(events: Sequence[ev.FeedEvent], every: float = 5.0,
         "columns": TOWER_COLS, "drivers": drivers, "frames": frames,
         "alerts": jsonable(list(run.alerts.history)),
         "race_control": jsonable([
-            {"ts": e.ts, "lap": e.lap, "category": e.category, "flag": e.flag, "message": e.message}
-            for e in run.state.race_control]),
+            rc_dict(e) for e in run.state.race_control]),
     }
 
 

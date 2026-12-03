@@ -35,11 +35,12 @@ html, body {
   padding: 12px 20px;
   background: var(--panel);
   border-bottom: 2px solid var(--accent);
+  flex-wrap: wrap;
 }
 .gp { display: flex; align-items: baseline; gap: 14px; }
 .gp-name { font-size: 20px; font-weight: 700; }
 .lap-counter { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 16px; }
-.status-row { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.status-row { display: flex; align-items: center; gap: 6px 12px; margin-left: auto; flex-wrap: wrap; }
 
 .pill {
   display: inline-block;
@@ -224,7 +225,7 @@ main {
 .alert-list li.p-media { border-left-color: var(--yellow); }
 .alert-list li.p-baja { border-left-color: #4a82c4; }
 .alert-list li.empty { border-left-color: transparent; color: var(--muted); }
-.alert-list .meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+.alert-list .meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; letter-spacing: 0.02em; }
 .alert-list li.p-alta .meta { color: #ff9a96; }
 
 @media (max-width: 1000px) {

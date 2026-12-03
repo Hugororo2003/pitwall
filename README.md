@@ -1,92 +1,148 @@
-# F1 live race engineer (personal, local)
+# pitwall
 
-Backend that replays past sessions (OpenF1 historical API, 2023+) into a normalized event stream,
-builds a race state, and (later) computes strategy alerts for a local web UI. A live SignalR source
-(`backend/feed/live.py`) is stubbed with the same `FeedSource` interface.
+Tu ingeniero de carrera de F1, en tu PC: tiempos en directo y avisos de estrategia.
 
-The official F1 static archive returns HTTP 401, so replay uses https://api.openf1.org/v1/ instead.
+- **Demo:** [pitwall.vercel.app](https://pitwall.vercel.app) (próximamente)
+- **Descargar:** [última release](https://github.com/Hugororo2003/pitwall/releases/latest)
 
-## Setup (Windows)
+![Panel de pitwall](docs/panel.png)
 
-    python -m venv .venv
-    .venv\Scripts\python -m pip install -r requirements.txt
+## Qué hace
 
-## Run
+- **Torre de tiempos en vivo:** posiciones, gaps e intervalos, última vuelta y mejor, neumático, edad y paradas de cada piloto. Marca tus favoritos y sigue solo lo que te importa.
+- **Modo replay:** reproduce carreras pasadas a 1x, 10x, 30x o a máxima velocidad. Ideal para probarlo sin esperar a un fin de semana de carrera.
+- **Avisos de estrategia:**
+  - **Ventana de parada:** cuándo te toca entrar a boxes.
+  - **Amenaza de undercut:** el de atrás puede pasarte parando antes.
+  - **Parada barata:** con coche de seguridad o virtual.
+  - **Diferencia que se cierra:** quién se acerca y a qué ritmo.
+  - **Caída del neumático:** tus vueltas empiezan a empeorar.
+  - **Lluvia:** cambios en la pista que cambian la estrategia.
+  - **Dirección de carrera:** banderas, sanciones e incidentes.
+- **Avisos con notificación del navegador, sonido o voz de radio** (es-ES), como prefieras.
 
-    # replay a race, print the timing tower every 10 laps + race control messages
-    .venv\Scripts\python -m backend.cli replay --year 2024 --country Bahrain --session Race --speed max
-    # options: --speed 1|10x|max  --offset <seconds after start>  --every N  --laps 57  --all-rc
+## Empezar
 
-The first run downloads the session and caches it in `data/cache/openf1/<session_key>/` (gitignored);
-requests are throttled to respect OpenF1 limits. Later runs are offline.
+### Con el zip de la release (Windows, macOS o Linux)
 
-## Web panel (timing tower + race control, updated during a replay)
+1. Descarga `pitwall-<versión>.zip` desde la [última release](https://github.com/Hugororo2003/pitwall/releases/latest) y descomprímelo.
+2. Ejecuta el lanzador:
+   - **Windows:** doble clic en `iniciar.bat`.
+   - **macOS o Linux:** `./iniciar.sh`.
 
-Backend (FastAPI, `backend/server/`) plus a Vite + TypeScript frontend (`web/`, no framework).
+El lanzador crea un entorno virtual en `.venv`, instala las dependencias de Python y abre el panel. La primera vez compila el panel web si no viene ya compilado (necesita Node.js; el zip de la release ya lo incluye).
 
-    # one-time: frontend dependencies and build (output goes to web/dist, served by the backend)
-    cd web
-    npm install
-    npm run build
-    cd ..
+Requisitos: **Python 3.11 o superior**.
 
-    # start the panel: http://127.0.0.1:8000
-    .venv\Scripts\python -m backend.server
+El panel se abre en **http://127.0.0.1:8000**.
 
-Pick a year and race in the panel, then Iniciar (first run of a race downloads and caches it).
-Pausa/Reanudar and 1x/10x/30x/max work during the replay. Favourites (★) are stored in the browser.
+### Desde el código
 
-Frontend development with hot reload: run the backend as above, then in another terminal
-`cd web` and `npm run dev`, and open http://127.0.0.1:5173 (Vite proxies `/api` and `/ws` to :8000).
+```bash
+git clone https://github.com/Hugororo2003/pitwall.git
+cd pitwall
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt   # en macOS/Linux: .venv/bin/python -m pip install -r requirements.txt
 
-API (for debugging): `GET /api/sessions?year=2024`, `POST /api/replay/start`
-`{year, country, session, session_key?, speed, total_laps?, start_offset?}`,
-`POST /api/replay/control` `{action: pause|resume|speed, speed?}`, `GET /api/state`, WebSocket `/ws`.
+cd web
+npm ci
+npm run build
+cd ..
 
-## Tests
+.venv\Scripts\python -m backend.server                    # en macOS/Linux: .venv/bin/python -m backend.server
+```
 
-    .venv\Scripts\python -m pytest -q backend
+Requisitos: Python 3.11 o superior y Node.js 20 o superior (solo para compilar el panel).
 
-Fixture: `backend/tests/fixtures/bahrain_2024_race/` (trimmed 2024 Bahrain GP; rebuild with
-`python -m backend.tests.make_fixture`).
+## Uso
 
-## Layout
+### Panel web
 
-- `backend/feed/` events (normalized dataclasses), `openf1.py` (client+cache), `convert.py`, `replay.py`
-  (ReplayEngine: speed, start offset, pause/resume), `live.py` (stub)
-- `backend/state/` `RaceState` (apply events) and typed models (drivers, stints, lap history, weather)
+1. Elige año y carrera.
+2. Elige la velocidad (1x, 10x, 30x o max) y pulsa **Iniciar**. La primera vez que se usa una carrera, se descarga y se guarda en caché.
 
-## Directo (official F1 live timing)
+Durante una repetición puedes pausar, reanudar y cambiar la velocidad. Los favoritos (★) se guardan en el navegador. Para el modo directo, el servidor expone `POST /api/live/start`, que arranca la sesión en vivo y se sigue en el mismo panel.
 
-`backend/feed/live.py` + `signalr.py` + `livetiming_convert.py` connect to the official live timing feed
-(ASP.NET Core SignalR, `https://livetiming.formula1.com/signalrcore`, JSON protocol over WebSockets) and
-convert it to the same normalized events as the replay. Only the free public topics are subscribed
-(TimingData, TimingAppData, TimingStats, DriverList, RaceControlMessages, TrackStatus, SessionInfo,
-SessionStatus, LapCount, WeatherData, ExtrapolatedClock, TopThree, PitLaneTimeCollection, PitStopSeries,
-Heartbeat); `CarData.z` / `Position.z` need F1 TV and are not used. Personal, non-commercial use only. The
-legacy `/signalr` endpoint answers 401 today. No login is needed for these topics.
+### Consola
 
-    # terminal: tower every 5 laps and every 60 s, race control messages; --record saves raw messages
-    .venv\Scripts\python -m backend.cli live --record
-    # re-feed a recording through the same converter (offline test; --speed 1|10x|max)
-    .venv\Scripts\python -m backend.cli live --from-recording data\live_recordings\<timestamp>.jsonl
+Tres comandos, todos desde la carpeta del proyecto con el entorno virtual activo (o con `.venv\Scripts\python`):
 
-Panel: with the server running, `POST /api/live/start` `{"record": true}` starts live mode
-(`{"recording": "<file>.jsonl", "speed": "max"}` replays a recording as if live), `POST /api/live/stop`,
-`GET /api/live/status`, `GET /api/live/recordings`. The panel is updated as for a replay.
+```bash
+# Repetir una carrera pasada: torre cada 10 vueltas y mensajes de carrera
+python -m backend.cli replay --year 2024 --country Canada --speed 10x
+python -m backend.cli replay --year 2024 --country Bahrain --session Race --speed max --every 10
 
-Notes: with no session running, Subscribe still returns the full state of the last session (useful for a
-connectivity check), then goes silent. Joining mid-session only gives the current state: last/best lap,
-stints and pit-stop count are seeded (pit stop lap numbers are 0 = unknown), the lap history is not available.
+# Conectar con el cronometraje oficial en directo, guardando los mensajes en bruto
+python -m backend.cli live --record
+python -m backend.cli live --from-recording data/live_recordings/<fecha>.jsonl --speed 10x
 
-## Strategy and alerts
+# Ejecutar el motor de alertas sobre una carrera completa
+python -m backend.cli alerts --year 2024 --country Canada --fav 1,16
+python -m backend.cli alerts --year 2024 --country Canada --laps 70 --fav 1,16 --only-favs
+```
 
-- `backend/strategy/`: `pit_loss.py` (per-stop loss estimated from the session's own in/out laps, blended with an
-  approximate per-circuit table, default 22 s), `pace.py` (clean laps, per-stint fit, tyre cliff),
-  `projection.py` (rejoin position if a driver pits now; SC x0.5, VSC x0.65), `gaps.py` (closing rate, laps to
-  DRS range), `undercut.py` (undercut threat).
-- `backend/alerts/`: `AlertEngine` (rules, priorities alta/media/baja, cooldowns, optional favourites filter).
-  Alerts are in every WebSocket snapshot and `GET /api/state` under `alerts`; `POST /api/favourites`
-  `{drivers: [numbers], only?: bool}` sets the favourites.
-- Web: alerts panel with "solo favoritos", browser notifications (button), beep and "voz de radio" (es-ES).
-- Inspect the alerts of a whole race: `python -m backend.cli alerts --year 2024 --country Bahrain --laps 57 [--fav 1,16]`.
+Ayuda de cada comando: `python -m backend.cli <comando> --help`.
+
+## Cómo funciona
+
+El pipeline va de los datos brutos al panel:
+
+1. **Feed** (`backend/feed/`): lee la sesión (OpenF1 para carreras pasadas, cronometraje oficial de F1 en directo) y la convierte en eventos normalizados.
+2. **Estado** (`backend/state/`): reconstruye la carrera vuelta a vuelta.
+3. **Estrategia** (`backend/strategy/`): calcula pérdida por parada, ritmos, gaps, proyecciones y amenazas de undercut.
+4. **Alertas** (`backend/alerts/`): decide qué merece un aviso, con prioridad, cooldowns y filtro de favoritos.
+5. **Panel** (`backend/server/` y `web/`): el servidor FastAPI envía el estado por WebSocket a un panel en TypeScript con Vite.
+
+Las demás piezas: `backend/tools/` (exportar una carrera como demo estática) y `backend/tests/` (tests y datos de prueba).
+
+## Desarrollo
+
+Tests:
+
+```bash
+python -m pytest -q
+```
+
+Panel con recarga en caliente: arranca el backend y, en otra terminal:
+
+```bash
+cd web
+npm run dev        # http://127.0.0.1:5173 (Vite redirige /api y /ws al puerto 8000)
+```
+
+Demo estática (sin backend):
+
+```bash
+cd web
+npm run build:demo
+cd ..
+python -m backend.tools.export_demo --year 2024 --country Canada
+```
+
+`export_demo` genera `web/public/demo/<año>-<país>.json` por defecto (`--out` para cambiar la ruta).
+
+CI y releases (GitHub Actions):
+
+- **CI** (`.github/workflows/ci.yml`): en cada push y pull request ejecuta los tests de Python y compila el panel y la demo.
+- **Release** (`.github/workflows/release.yml`): al subir una etiqueta `v*` compila el panel, empaqueta `pitwall-<etiqueta>.zip` y crea la release de GitHub.
+
+## Limitaciones conocidas
+
+- El modo directo está probado poco con sesiones reales. Funciona contra el feed público, pero conviene tomarlo como versión temprana.
+- Los datos de telemetría del coche (`CarData`) y la posición GPS (`Position`) requieren F1 TV, así que no se usan.
+- Al entrar a mitad de sesión solo se recupera el estado actual: el historial de vueltas no está disponible y los números de vuelta de las paradas anteriores aparecen como desconocidos.
+- Algunos avisos todavía se están calibrando.
+
+## Aviso legal
+
+Proyecto personal no oficial, sin relación con la Formula 1, la FIA ni sus equipos. Datos de OpenF1 y del cronometraje público de F1, solo para uso personal y no comercial. F1 y Formula 1 son marcas de Formula One Licensing B.V.
+
+## Licencia
+
+[MIT](LICENSE). Copyright (c) 2026 Hugo Rodríguez.
+
+Hecho por [Hugo Rodríguez](https://hugorodriguez.vercel.app/es).
+
+## In English
+
+pitwall is a personal, local race engineer for Formula 1. It replays past sessions or follows the official live timing feed, rebuilds the race lap by lap, and raises strategy alerts such as pit windows, undercut threats and cheap stops. Everything runs on your own PC behind a small web panel at http://127.0.0.1:8000. It is an unofficial personal project, not affiliated with Formula 1 or the FIA, and is licensed under MIT.

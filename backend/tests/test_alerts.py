@@ -266,3 +266,26 @@ def test_engine_silent_on_closing_and_undercut_after_restart():
         a.completed_laps = b.completed_laps = n
         out = eng.process(s, _lap_event(s, 1, n))
         assert not [x for x in out if x.type in (UNDERCUT, CLOSING, PIT_WINDOW)]
+
+
+def _rcm(cat, msg, flag=None):
+    return ev.RaceControlMessage(ts=T0, category=cat, flag=flag, message=msg)
+
+
+@pytest.mark.parametrize("cat,msg,flag,expected", [
+    ("Other", "TRACK SURFACE SLIPPERY IN TRACK SECTOR 2", None, "Pista resbaladiza en el sector 2."),
+    ("Flag", "CLEAR IN TRACK SECTOR 2", "CLEAR", "Vía libre en el sector 2."),
+    ("Other", "GREEN LIGHT - PIT EXIT OPEN", None, "Luz verde: salida de boxes abierta."),
+    ("SessionStatus", "SESSION STARTED", None, "La sesión ha comenzado."),
+    ("Drs", "DRS ENABLED", None, "DRS habilitado."),
+    ("SafetyCar", "VIRTUAL SAFETY CAR ENDING", None, "El Virtual Safety Car termina."),
+    ("Flag", "WAVED BLUE FLAG FOR CAR 1 (VER)", "BLUE", "Bandera azul para VER (1)."),
+])
+def test_rc_text_es(cat, msg, flag, expected):
+    from backend.alerts.engine import rc_text_es
+    assert rc_text_es(_rcm(cat, msg, flag)) == expected
+
+
+def test_rc_text_es_unknown_is_none():
+    from backend.alerts.engine import rc_text_es
+    assert rc_text_es(_rcm("Other", "SOMETHING UNHEARD OF")) is None

@@ -17,7 +17,7 @@ from typing import Any, Callable, Optional, Sequence, Set
 
 from fastapi import WebSocket
 
-from ..alerts.engine import AlertEngine
+from ..alerts.engine import RC_CATEGORY_ES, RC_FLAG_ES, AlertEngine, rc_text_es
 from ..feed import events as ev
 from ..feed.replay import ReplayEngine
 from ..state.race_state import RaceState
@@ -108,6 +108,13 @@ class Run:
         return max(0.0, (self.state.clock - self.anchor).total_seconds())
 
 
+def rc_dict(e) -> dict:
+    """Race-control entry for the web: raw FIA text plus Spanish text/labels when a rule applies."""
+    return {"ts": e.ts, "lap": e.lap, "category": e.category, "flag": e.flag, "message": e.message,
+            "message_es": rc_text_es(e), "category_es": RC_CATEGORY_ES.get(e.category),
+            "flag_es": RC_FLAG_ES.get((e.flag or "").upper())}
+
+
 def build_snapshot(run: Optional[Run]) -> dict:
     """The dict the WebSocket sends (before jsonable())."""
     if run is None:
@@ -121,8 +128,7 @@ def build_snapshot(run: Optional[Run]) -> dict:
         c = st.drivers[row["no"]].team_colour
         row["colour"] = f"#{c}" if c else None
     st_alerts = list(run.alerts.history)[-ALERT_TAIL:]
-    rc = [{"ts": e.ts, "lap": e.lap, "category": e.category, "flag": e.flag, "message": e.message}
-          for e in st.race_control[-RC_TAIL:]]
+    rc = [rc_dict(e) for e in st.race_control[-RC_TAIL:]]
     return {
         "session": {
             "name": run.meeting or st.circuit, "country": st.country, "year": st.year,

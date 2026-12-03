@@ -454,3 +454,74 @@ def rc_alert(e: ev.RaceControlMessage) -> Optional[Tuple[str, str, tuple]]:
         if "SPUN" in m:
             return "baja", f"Trompo: {tidy(e.message)}.", ("spun", e.message, e.ts)
     return None
+
+
+def rc_text_es(e: ev.RaceControlMessage) -> Optional[str]:
+    """Spanish rendering of a raw FIA race-control message, or None when no rule applies."""
+    m = e.message.upper().strip()
+    flag = (e.flag or "").upper()
+    sector = re.search(r"SECTOR (\d+)", m)
+    sec = f" en el sector {sector.group(1)}" if sector else ""
+    car = re.search(r"CAR (\d{1,2}) \(([A-Z]{3})\)", m)
+    who = f"{car.group(2)} ({car.group(1)})" if car else ""
+    if "TRACK SURFACE" in m and "SLIPPERY" in m:
+        return f"Pista resbaladiza{sec}."
+    if m.startswith("CLEAR") or m == "TRACK CLEAR":
+        return f"Vía libre{sec}."
+    if "PIT EXIT" in m and ("GREEN" in m or "OPEN" in m):
+        return "Luz verde: salida de boxes abierta."
+    if "PIT EXIT" in m and ("RED" in m or "CLOSED" in m):
+        return "Salida de boxes cerrada."
+    if "SESSION" in m and "STARTED" in m:
+        return "La sesión ha comenzado."
+    if "SESSION" in m and "FINISHED" in m or "SESSION ENDED" in m:
+        return "La sesión ha terminado."
+    if m.startswith("DRS ENABLED"):
+        return "DRS habilitado."
+    if m.startswith("DRS DISABLED"):
+        return "DRS deshabilitado."
+    if "VIRTUAL SAFETY CAR" in m or m.startswith("VSC"):
+        if "DEPLOYED" in m:
+            return "Virtual Safety Car desplegado."
+        if "ENDING" in m:
+            return "El Virtual Safety Car termina."
+    if "SAFETY CAR" in m:
+        if "DEPLOYED" in m:
+            return "Safety Car desplegado."
+        if "IN THIS LAP" in m:
+            return "El Safety Car entra a boxes esta vuelta."
+        if "ENDING" in m:
+            return "El Safety Car termina."
+    if "RED FLAG" in m or flag == "RED":
+        return "Bandera roja."
+    if "CHEQUERED" in m or flag == "CHEQUERED":
+        return "Bandera a cuadros."
+    if "NORMAL GRIP" in m:
+        return "Condiciones de agarre normales."
+    if "RECOVERY VEHICLE" in m:
+        turn = re.search(r"TURN (\d+)", m)
+        return f"Vehículo de recuperación en pista{(' en la curva ' + turn.group(1)) if turn else ''}."
+    if "BLACK AND WHITE" in m:
+        return f"Bandera blanquinegra{(' para ' + who) if who else ''}: aviso por límites de pista." if "TRACK LIMITS" in m else f"Bandera blanquinegra{(' para ' + who) if who else ''}."
+    if "TRACK LIMITS" in m and "DELETED" in m:
+        return f"Vuelta anulada por exceder los límites de pista{(' para ' + who) if who else ''}."
+    if "BLUE FLAG" in m or flag == "BLUE":
+        return f"Bandera azul{(' para ' + who) if who else ''}."
+    if "NO FURTHER" in m or "NO INVESTIGATION" in m:
+        return "Comisarios: sin más investigación."
+    if "PENALTY" in m:
+        return f"Sanción: {tidy(e.message)}."
+    if "INVESTIGATION" in m or "INVESTIGATED" in m:
+        return f"Investigación abierta: {tidy(e.message)}."
+    if "NOTED" in m:
+        return f"Incidente anotado por los comisarios: {tidy(e.message)}."
+    if flag in ("YELLOW", "DOUBLE YELLOW"):
+        return f"Bandera {'doble amarilla' if flag == 'DOUBLE YELLOW' else 'amarilla'}{sec or ' en pista'}."
+    return None
+
+
+RC_CATEGORY_ES = {"Flag": "Bandera", "SafetyCar": "Safety Car", "SessionStatus": "Estado de sesión",
+                  "Drs": "DRS", "CarEvent": "Coche", "Other": "Otro"}
+RC_FLAG_ES = {"RED": "roja", "YELLOW": "amarilla", "DOUBLE YELLOW": "doble amarilla", "GREEN": "verde",
+              "CLEAR": "libre", "BLUE": "azul", "CHEQUERED": "cuadros", "BLACK AND WHITE": "blanquinegra",
+              "BLACK": "negra"}

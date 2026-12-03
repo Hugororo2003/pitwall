@@ -35,6 +35,9 @@ export interface RaceControl {
   category: string;
   flag: string | null;
   message: string;
+  message_es?: string | null;
+  category_es?: string | null;
+  flag_es?: string | null;
 }
 
 export interface Session {
