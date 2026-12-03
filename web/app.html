@@ -4,9 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>pitwall — panel</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23e10600'/></svg>" />
+    <meta name="description" content="Panel de pitwall: torre de tiempos de F1, avisos de estrategia y replays de carreras pasadas con datos de OpenF1." />
+    <meta name="theme-color" content="#0d0f12" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
+    <div id="demo-banner" class="demo-banner" hidden>
+      <span>Demo · replay de Canadá 2024 — para carreras en directo ejecútalo en tu PC</span>
+      <a href="https://github.com/Hugororo2003/pitwall" target="_blank" rel="noopener">GitHub →</a>
+    </div>
     <header class="topbar">
       <div class="gp">
         <span id="gp" class="gp-name">Sin carrera cargada</span>
@@ -18,6 +24,7 @@
         <span id="rain" class="pill pill-dry">—</span>
       </div>
       <span id="conn" class="pill pill-off">Sin conexión</span>
+      <button id="help-open" class="btn help-btn" type="button" aria-label="Ayuda" aria-haspopup="dialog" title="Ayuda">?</button>
     </header>
 
     <section class="controls" aria-label="Configuración de la carrera">
@@ -36,12 +43,12 @@
         <button id="start" class="btn primary replay-only">Iniciar</button>
       </div>
       <button id="change-race" class="btn replay-only" title="Mostrar los controles para elegir otra carrera">Cambiar carrera</button>
-      <button id="pause" class="btn replay-only" disabled>Pausa</button>
+      <button id="pause" class="btn replay-only" aria-pressed="false" disabled>Pausa</button>
       <div id="speeds" class="seg replay-only">
-        <button class="btn speed" data-speed="1x">1x</button>
-        <button class="btn speed" data-speed="10x">10x</button>
-        <button class="btn speed" data-speed="30x">30x</button>
-        <button class="btn speed" data-speed="max">max</button>
+        <button class="btn speed" data-speed="1x" aria-pressed="false">1x</button>
+        <button class="btn speed" data-speed="10x" aria-pressed="false">10x</button>
+        <button class="btn speed" data-speed="30x" aria-pressed="false">30x</button>
+        <button class="btn speed" data-speed="max" aria-pressed="false">max</button>
       </div>
       <span id="replay" class="muted"></span>
       <span id="status" class="status-msg" role="status" aria-live="polite"></span>
@@ -64,7 +71,7 @@
           <h2>Avisos de estrategia</h2>
           <div class="alert-tools">
             <label class="chk"><input id="alerts-favs" type="checkbox" /> Solo favoritos</label>
-            <button id="alerts-notify" class="btn small" title="Notificaciones del navegador">Notificaciones: activar</button>
+            <button id="alerts-notify" class="btn small" aria-label="Activar o desactivar las notificaciones del navegador" title="Notificaciones del navegador">Notificaciones: activar</button>
             <label class="chk"><input id="alerts-sound" type="checkbox" /> Sonido</label>
             <label class="chk"><input id="alerts-voice" type="checkbox" /> Voz de radio</label>
           </div>
@@ -76,6 +83,37 @@
         </section>
       </aside>
     </main>
+
+    <dialog id="help" class="help" aria-labelledby="help-title">
+      <div class="help-head">
+        <h2 id="help-title">¿Qué es pitwall?</h2>
+        <button id="help-close" class="btn" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="help-body">
+        <p id="help-demo" class="help-demo" hidden>
+          Esto es una demo: replay de Canadá 2024. Para carreras en directo, descárgalo y ejecútalo en tu PC:
+          <a href="https://github.com/Hugororo2003/pitwall" target="_blank" rel="noopener">github.com/Hugororo2003/pitwall</a>.
+        </p>
+        <p>Tu ingeniero de carrera personal: tiempos en directo, alertas de estrategia y replays de carreras pasadas con datos de OpenF1.</p>
+        <h3>Avisos</h3>
+        <ul>
+          <li><b>Ventana de parada</b>: cuándo le conviene parar a un piloto.</li>
+          <li><b>Undercut</b>: un rival puede adelantar parando antes.</li>
+          <li><b>Parada barata</b>: con SC o VSC, parar cuesta pocas posiciones.</li>
+          <li><b>Hueco que se cierra</b>: un coche recorta distancia al de delante.</li>
+          <li><b>Caída del neumático</b>: el ritmo se desploma por el desgaste.</li>
+          <li><b>Meteo</b>: lluvia o cambios de temperatura en pista.</li>
+          <li><b>Dirección de carrera</b>: banderas, sanciones e incidentes.</li>
+        </ul>
+        <h3>Controles</h3>
+        <ul>
+          <li><b>Velocidad y pausa</b>: controlan el ritmo del replay.</li>
+          <li><b>Estrella</b>: marca pilotos favoritos para destacar sus avisos.</li>
+          <li><b>Notificaciones</b>: recibe los avisos aunque la pestaña esté en segundo plano.</li>
+        </ul>
+      </div>
+      <p class="help-foot muted">pitwall v<span id="app-version"></span></p>
+    </dialog>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

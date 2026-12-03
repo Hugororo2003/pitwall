@@ -103,6 +103,7 @@ test('peso: JS+CSS ≤ 60 KB y fuentes ≤ 120 KB transferidos; el JSON grande s
 
 test('el panel demo no ha cambiado de comportamiento', async ({ page }) => {
   await page.goto('/app.html');
+  await page.keyboard.press('Escape');
   await expect(page.locator('#tower tr')).toHaveCount(20, { timeout: 15_000 });
   await page.locator('#pause').click();
   await expect(page.locator('#pause')).toHaveText('Reanudar');

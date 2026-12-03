@@ -1,4 +1,5 @@
 import './style.css';
+import { initHelp } from './help';
 import { DEMO, DemoSource, connectSnapshots, getLiveStatus, getRaces, postJSON } from './api';
 import { TYRE_STYLE, esc, fmtClock, fmtGap, fmtLap, fmtTemp, speedLabel } from './format';
 import { initAlerts, refreshAlerts, resetAnnouncements, updateAlerts } from './alerts';
@@ -166,10 +167,13 @@ function renderReplay(s: Snapshot): void {
   }
   el.pause.textContent = r.paused ? 'Reanudar' : 'Pausa';
   el.pause.classList.toggle('is-paused', r.paused);
+  el.pause.setAttribute('aria-pressed', String(r.paused));
   el.pause.disabled = !s.session || r.finished;
   el.speeds.querySelectorAll<HTMLButtonElement>('.speed').forEach((b) => {
     const current = r.speed !== null && speedLabel(r.speed) === b.dataset.speed;
-    b.classList.toggle('active', current || (r.speed === null && b.dataset.speed === selectedSpeed));
+    const active = current || (r.speed === null && b.dataset.speed === selectedSpeed);
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', String(active));
   });
   if (r.error) {
     el.replay.textContent = '';
@@ -407,7 +411,10 @@ function wire(): void {
     if (lastSnapshot?.session) {
       void withStatus('', () => postJSON('/api/replay/control', { action: 'speed', speed: selectedSpeed }));
     } else {
-      el.speeds.querySelectorAll('.speed').forEach((b) => b.classList.toggle('active', b === btn));
+      el.speeds.querySelectorAll('.speed').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
     }
   });
 
@@ -450,6 +457,7 @@ async function bootDemo(): Promise<void> {
 
 // ------------------------------------------------------------------ boot
 wire();
+initHelp();
 initAlerts(() => favs);
 if (DEMO) {
   void bootDemo();
