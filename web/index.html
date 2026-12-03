@@ -11,18 +11,48 @@
     <meta property="og:site_name" content="pitwall" />
     <meta property="og:title" content="pitwall — ingeniero de carrera de F1" />
     <meta property="og:description" content="Tiempos en directo y avisos de estrategia de F1 en tu PC. Prueba la demo en el navegador." />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:url" content="https://pitwall.vercel.app/" />
+    <meta property="og:image" content="https://pitwall.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="pitwall: torre de tiempos de F1 con avisos de estrategia" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="pitwall — ingeniero de carrera de F1" />
+    <meta name="twitter:description" content="Tiempos en directo y avisos de estrategia de F1 en tu PC. Prueba la demo en el navegador." />
+    <meta name="twitter:image" content="https://pitwall.vercel.app/og-image.png" />
+    <link rel="canonical" href="https://pitwall.vercel.app/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      /* Antes del primer pintado: marca JS y activa la intro solo si el movimiento está permitido. */
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            d.classList.add('intro-on');
+            setTimeout(function () { d.classList.add('intro-out', 'intro-done'); }, 4000);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="landing">
+    <div id="intro" aria-hidden="true">
+      <div class="gantry"><span class="housing"><span class="light"></span></span><span class="housing"><span class="light"></span></span><span class="housing"><span class="light"></span></span><span class="housing"><span class="light"></span></span><span class="housing"><span class="light"></span></span></div>
+      <p class="intro-cap mono">pitwall · GP de Canadá</p>
+      <p class="intro-hint mono">pulsa cualquier tecla para saltar</p>
+    </div>
     <a class="skip" href="#contenido">Saltar al contenido</a>
 
     <header class="nav">
+      <div id="read-progress" aria-hidden="true"></div>
       <div class="wrap nav-in">
         <a class="brand" href="#top" aria-label="pitwall, inicio"><span class="dot" aria-hidden="true"></span>pitwall</a>
         <nav aria-label="Principal">
+          <a href="#carrera">Carrera</a>
           <a href="#que-hace">Qué hace</a>
-          <a href="#demo">Demo</a>
           <a href="#como-funciona">Cómo funciona</a>
+          <a href="#demo">Demo</a>
           <a href="#usalo">Úsalo</a>
         </nav>
       </div>
@@ -30,77 +60,252 @@
 
     <main id="contenido">
       <section class="hero wrap" id="top">
-        <p class="eyebrow mono">PIT WALL · EN DIRECTO</p>
-        <h1>Tu ingeniero de carrera de F1, <span class="accent">en tu PC</span>.</h1>
-        <p class="lead">Tiempos en directo y avisos de estrategia mientras ves la carrera. Te dice cuándo parar, quién te amenaza y cuándo se te va el neumático, sin que tengas que estar mirando todas las columnas.</p>
-        <div class="cta">
-          <a class="btn btn-primary" href="/app.html">Ver demo</a>
-          <a class="btn btn-ghost" href="https://github.com/Hugororo2003/pitwall" rel="noopener">Descárgalo en GitHub</a>
+        <div class="hero-text">
+          <p class="eyebrow mono rise" style="--i:0">PIT WALL · EN DIRECTO</p>
+          <h1 class="rise" style="--i:1">Tu ingeniero de carrera de F1, <span class="accent nw">en tu PC</span>.</h1>
+          <p class="lead rise" style="--i:2">Tiempos en directo y avisos de estrategia mientras ves la carrera. Te dice cuándo parar, quién te amenaza y cuándo se te va el neumático, sin que tengas que mirar todas las columnas.</p>
+          <div class="cta rise" style="--i:3">
+            <a class="btn btn-primary" href="/app.html">Ver demo</a>
+            <a class="btn btn-ghost" href="https://github.com/Hugororo2003/pitwall" rel="noopener">Descárgalo en GitHub</a>
+          </div>
+          <p class="mono small muted hero-note rise" style="--i:4">Datos reales del GP de Canadá 2024, en bucle.</p>
         </div>
-        <p class="mono small muted">Demo: GP de Canadá 2024, sin instalar nada.</p>
+
+        <aside class="hero-card" id="hero-card" data-state="loading" aria-busy="true" aria-label="Simulación de la torre de tiempos">
+          <div class="hc-head">
+            <div class="hc-title"><span class="hc-kicker mono">REPLAY EN BUCLE</span><strong>GP de Canadá 2024</strong></div>
+            <div class="hc-meta"><span id="hero-lap" class="mono">Vuelta <span class="n">1</span>/70</span><span id="hero-track" class="pill">—</span></div>
+          </div>
+          <div id="hero-strip" class="strip" role="progressbar" aria-label="Progreso de la carrera" aria-valuemin="1" aria-valuemax="70" aria-valuenow="1"><span class="fill"></span></div>
+          <p class="legend mono" aria-hidden="true"><i class="sc"></i>Safety car <i class="rain"></i>Lluvia</p>
+          <div id="hero-tower" class="tower" role="list" aria-label="Los diez primeros">
+            <div class="trow sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="trow sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="trow sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="trow sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="trow sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="trow sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="trow sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="trow sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="trow sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="trow sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div id="hero-radio" class="radio" data-live="false">
+            <div class="radio-head mono"><span class="radio-tag">Radio</span><span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="radio-type">En espera</span><span class="radio-lap"></span><span class="radio-prio mono"></span></div>
+            <p class="radio-msg">Conectando con el muro de boxes…</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="story" id="carrera" aria-labelledby="h-carrera" data-lap="1">
+        <div class="story-stage">
+          <div class="wrap story-grid">
+            <div class="story-main">
+              <p class="kicker mono" aria-hidden="true">REPLAY CONTROLADO POR EL SCROLL</p>
+              <h2 id="h-carrera"><span class="num mono">01</span> Canadá 2024 en un scroll</h2>
+              <p class="sub">Baja y la carrera avanza vuelta a vuelta con datos reales: la pista cambia y los avisos van saltando justo cuando tocaba.</p>
+
+              <div class="story-static">
+                <p class="static-sum">70 vueltas en Montréal, 132 avisos generados y dos safety cars. Los momentos que marcaron la carrera:</p>
+                <ul class="moments">
+                  <li><b class="mono">V1–10</b> Salida con la pista mojada.</li>
+                  <li><b class="mono">V25–29</b> Primer safety car: parar cuesta ~11 s en vez de ~23 s.</li>
+                  <li><b class="mono">V28–37</b> Vuelve la lluvia y cambia la estrategia.</li>
+                  <li><b class="mono">V54–58</b> Segundo safety car.</li>
+                  <li><b class="mono">V70</b> Bandera a cuadros.</li>
+                </ul>
+              </div>
+
+              <div class="story-live">
+                <div class="story-lapbox">
+                  <div id="story-lap" class="story-lap mono"><span class="lbl">Vuelta</span> <b>1</b><span class="of">/70</span></div>
+                  <span id="story-track" class="pill rain">Lluvia</span>
+                </div>
+                <div class="story-bar" aria-hidden="true">
+                  <div class="sb-lane sb-sc"></div>
+                  <div class="sb-lane sb-rain"></div>
+                  <span class="sb-done"></span>
+                  <span class="sb-mask"></span>
+                  <span class="sb-cursor" data-lap="V1"></span>
+                </div>
+                <div class="sb-ticks mono" aria-hidden="true"></div>
+                <p class="legend story-legend mono" aria-hidden="true"><i class="sc"></i>Safety car <i class="rain"></i>Lluvia</p>
+                <p id="story-caption" class="story-caption">Salida con la pista mojada: neumáticos de lluvia y mucho que vigilar.</p>
+                <ol id="story-top" class="story-top" aria-label="Los tres primeros"></ol>
+              </div>
+            </div>
+
+            <div class="story-live story-side">
+              <div class="story-radio">
+                <div class="sr-head mono"><span class="radio-tag">Radio</span><span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="sr-title">Avisos hasta ahora</span></div>
+                <p id="story-empty" class="feed-empty">Canal abierto. Todavía no hay avisos: la carrera acaba de empezar.</p>
+                <ol id="story-feed" class="feed" aria-label="Avisos de la carrera, el más reciente primero"></ol>
+              </div>
+              <p class="scroll-hint mono" aria-hidden="true"><span>↓</span> sigue bajando</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cifras" id="cifras" aria-labelledby="h-cifras">
+        <div class="wrap">
+          <h2 id="h-cifras" class="sr-only">Cifras de la carrera</h2>
+          <p class="stats-cap mono" aria-hidden="true">LO QUE HA DETECTADO EN CANADÁ 2024</p>
+          <ul class="stats">
+            <li><span class="k mono">Vueltas</span><b class="mono" data-stat="laps">70</b><span class="d">de carrera analizadas</span></li>
+            <li><span class="k mono">Avisos</span><b class="mono" data-stat="alerts">132</b><span class="d">avisos generados</span></li>
+            <li><span class="k mono">Neumáticos</span><b class="mono" data-stat="tyreChanges">42</b><span class="d">cambios de neumático</span></li>
+            <li><span class="k mono">Pista</span><b class="mono" data-stat="safetyCars">2</b><span class="d">safety cars</span></li>
+            <li><span class="k mono">Posiciones</span><b class="mono" data-stat="positionsGained">154</b><span class="d">ganadas, también en boxes</span></li>
+          </ul>
+        </div>
       </section>
 
       <section class="wrap sec" id="que-hace" aria-labelledby="h-que">
-        <h2 id="h-que"><span class="num mono">01</span> Qué hace</h2>
-        <div class="grid">
-          <article class="card">
-            <h3>Torre de tiempos en vivo</h3>
-            <p>Posiciones, gaps e intervalos, última vuelta y mejor, neumático, edad y paradas de cada piloto. Marca tus favoritos y sigue solo lo que te importa.</p>
+        <h2 id="h-que"><span class="num mono">02</span> Qué hace</h2>
+        <p class="sub">Un motor de estrategia vigila la carrera y solo habla cuando hay algo que decidir. Ocho tipos de aviso, cada uno con un mensaje real del GP de Canadá 2024.</p>
+        <div class="alert-grid">
+          <article class="alert-card" data-type="ventana_parada">
+            <div class="ac-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5V5"/></svg><h3>Ventana de parada</h3></div>
+            <p class="ac-desc">Te dice cuándo entrar a boxes y con qué hueco saldrías.</p>
+            <div class="alert-example">
+              <div class="ex-head mono"><span class="radio-tag">Radio</span><span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ex-lap">V15</span><span class="ex-prio radio-prio mono p-media">media</span></div>
+              <p class="ex-msg">Ventana de parada para HAM: si para ahora sale P7 (perdiendo 1 posición), con 2,2 s de pista libre hasta RIC y 0,0 s sobre STR. Neumático intermedio de 14 vueltas; pérdida en boxes ~21 s.</p>
+            </div>
+            <button class="listen mono" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Escuchar</button>
           </article>
-          <article class="card">
-            <h3>Modo replay</h3>
-            <p>Reproduce carreras pasadas a 1x, 10x, 30x o a máxima velocidad. Ideal para probarlo sin esperar a un fin de semana de carrera.</p>
+          <article class="alert-card" data-type="undercut">
+            <div class="ac-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h5c3.5 0 4-7 8-7h3"/><path d="M16.5 5.5 20 9l-3.5 3.5"/><path d="M3 20h7" opacity=".45"/></svg><h3>Undercut</h3></div>
+            <p class="ac-desc">Avisa cuando el de atrás puede pasarte parando antes.</p>
+            <div class="alert-example">
+              <div class="ex-head mono"><span class="radio-tag">Radio</span><span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ex-lap">V67</span><span class="ex-prio radio-prio mono p-media">media</span></div>
+              <p class="ex-msg">Amenaza de undercut: RIC (P9, neumático medio de 25 vueltas) está a 0,5 s de OCO (neumático de 23) y, si para ahora, podría ganar ~1,0 s con neumático nuevo en 3 vueltas.</p>
+            </div>
+            <button class="listen mono" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Escuchar</button>
           </article>
-          <article class="card wide">
-            <h3>Avisos de estrategia</h3>
-            <ul class="alerts mono">
-              <li><b>Ventana de parada</b><span>cuándo te toca entrar a boxes</span></li>
-              <li><b>Amenaza de undercut</b><span>el de atrás puede pasarte parando antes</span></li>
-              <li><b>Parada barata</b><span>con coche de seguridad o virtual</span></li>
-              <li><b>Diferencia que se cierra</b><span>quién se acerca y a qué ritmo</span></li>
-              <li><b>Caída del neumático</b><span>tus vueltas empiezan a empeorar</span></li>
-              <li><b>Lluvia</b><span>cambios en la pista que cambian la estrategia</span></li>
-              <li><b>Dirección de carrera</b><span>banderas, sanciones e incidentes</span></li>
-            </ul>
-            <p class="small muted">Avisos con notificación del navegador, sonido o voz de radio, como tú prefieras.</p>
+          <article class="alert-card" data-type="parada_barata">
+            <div class="ac-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7.2L20 12.8 12.8 20 4 11.2z"/><circle cx="8.3" cy="8.3" r="1.3"/></svg><h3>Parada barata</h3></div>
+            <p class="ac-desc">Con safety car o virtual, parar cuesta mucho menos.</p>
+            <div class="alert-example">
+              <div class="ex-head mono"><span class="radio-tag">Radio</span><span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ex-lap">V25</span><span class="ex-prio radio-prio mono p-alta">alta</span></div>
+              <p class="ex-msg">SC: si NOR para ahora sale P2 (pierde 1); en verde saldría P4, con neumáticos nuevos frente a su intermedio de 24 vueltas; la parada cuesta ~11 s.</p>
+            </div>
+            <button class="listen mono" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Escuchar</button>
+          </article>
+          <article class="alert-card" data-type="diferencia">
+            <div class="ac-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="12" r="1.8"/><circle cx="20" cy="12" r="1.8"/><path d="M8 12h8M10.5 9 8 12l2.5 3M13.5 9l2.5 3-2.5 3"/></svg><h3>Diferencia que se cierra</h3></div>
+            <p class="ac-desc">Quién se acerca, a qué ritmo y cuándo te alcanza.</p>
+            <div class="alert-example">
+              <div class="ex-head mono"><span class="radio-tag">Radio</span><span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ex-lap">V6</span><span class="ex-prio radio-prio mono p-media">media</span></div>
+              <p class="ex-msg">ALO recorta 0,6 s por vuelta a PIA (diferencia 2,5 s): le alcanza en unas 3 vueltas (zona DRS).</p>
+            </div>
+            <button class="listen mono" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Escuchar</button>
+          </article>
+          <article class="alert-card" data-type="neumatico">
+            <div class="ac-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21"/></svg><h3>Caída del neumático</h3></div>
+            <p class="ac-desc">Detecta cuándo tus vueltas empiezan a empeorar.</p>
+            <div class="alert-example">
+              <div class="ex-head mono"><span class="radio-tag">Radio</span><span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ex-lap">V11</span><span class="ex-prio radio-prio mono p-media">media</span></div>
+              <p class="ex-msg">Caída de neumático en OCO: sus dos últimas vueltas son ~1,6 s más lentas que su tendencia con el intermedio de 10 vueltas. Conviene plantear la parada.</p>
+            </div>
+            <button class="listen mono" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Escuchar</button>
+          </article>
+          <article class="alert-card" data-type="meteo">
+            <div class="ac-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15.5a4 4 0 0 1 .4-8 5.3 5.3 0 0 1 10 1.6 3.4 3.4 0 0 1-.4 6.4z"/><path d="M8.5 19l-1 2M12.5 19l-1 2M16.5 19l-1 2"/></svg><h3>Lluvia y meteo</h3></div>
+            <p class="ac-desc">Cambios en la pista que cambian la estrategia.</p>
+            <div class="alert-example">
+              <div class="ex-head mono"><span class="radio-tag">Radio</span><span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ex-lap">V11</span><span class="ex-prio radio-prio mono p-media">media</span></div>
+              <p class="ex-msg">Ha dejado de llover: la pista empezará a secarse.</p>
+            </div>
+            <button class="listen mono" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Escuchar</button>
+          </article>
+          <article class="alert-card" data-type="direccion_carrera">
+            <div class="ac-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4.5h13l-2.5 4 2.5 4H5"/></svg><h3>Dirección de carrera</h3></div>
+            <p class="ac-desc">Banderas, sanciones e investigaciones, en cuanto salen.</p>
+            <div class="alert-example">
+              <div class="ex-head mono"><span class="radio-tag">Radio</span><span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ex-lap">V54</span><span class="ex-prio radio-prio mono p-media">media</span></div>
+              <p class="ex-msg">Bandera doble amarilla en el sector 6.</p>
+            </div>
+            <button class="listen mono" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Escuchar</button>
+          </article>
+          <article class="alert-card" data-type="pista">
+            <div class="ac-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v-3l2-5h14l2 5v3z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M10 6h4v3h-4z"/></svg><h3>Pista y safety car</h3></div>
+            <p class="ac-desc">Cuándo cambia el coste de parar y si merece la pena.</p>
+            <div class="alert-example">
+              <div class="ex-head mono"><span class="radio-tag">Radio</span><span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ex-lap">V25</span><span class="ex-prio radio-prio mono p-alta">alta</span></div>
+              <p class="ex-msg">Safety Car: parar cuesta ahora ~11 s en vez de ~23 s. Buen momento para parar si el neumático está gastado.</p>
+            </div>
+            <button class="listen mono" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Escuchar</button>
           </article>
         </div>
+        <div class="features">
+          <article class="feature">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11M7 13h.01M7 16.5h.01M12 13h5M12 16.5h3"/></svg>
+            <div><h3>Torre de tiempos en vivo</h3><p>Posiciones, gaps e intervalos, última vuelta y mejor, neumático, edad y paradas de cada piloto. Marca tus favoritos y sigue solo lo que te importa.</p></div>
+          </article>
+          <article class="feature">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M10 9.5v5l4-2.5z"/></svg>
+            <div><h3>Modo replay</h3><p>Reproduce carreras pasadas a 1x, 10x, 30x o a máxima velocidad. Ideal para probarlo sin esperar a un fin de semana de carrera.</p></div>
+          </article>
+        </div>
+        <p class="small muted notes">Los avisos llegan como notificación del navegador, sonido o voz de radio, como tú prefieras.</p>
+      </section>
+
+      <section class="wrap sec" id="como-funciona" aria-labelledby="h-como">
+        <h2 id="h-como"><span class="num mono">03</span> Cómo funciona</h2>
+        <p class="sub">De los datos de cronometraje al aviso en tu pantalla, en cinco pasos.</p>
+        <div class="pipe">
+          <svg class="pipe-line" aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox="0 0 100 2"><line x1="0" y1="1" x2="100" y2="1" /></svg>
+          <div class="pipe-track" aria-hidden="true"><i class="packet"></i><i class="packet b"></i></div>
+          <ol class="flow">
+            <li style="--k:0">
+              <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></span>
+              <b>Datos</b><span class="t">Cronometraje oficial de F1 (SignalR) en directo. OpenF1 para carreras pasadas.</span>
+            </li>
+            <li style="--k:1">
+              <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+              <b>Estado</b><span class="t">Se reconstruye la carrera vuelta a vuelta.</span>
+            </li>
+            <li style="--k:2">
+              <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M6 8v3a4 4 0 0 0 4 4h5.5M18 8v8"/></svg></span>
+              <b>Estrategia</b><span class="t">Se calculan gaps, ritmos y desgaste.</span>
+            </li>
+            <li style="--k:3">
+              <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg></span>
+              <b>Alertas</b><span class="t">Se decide qué merece un aviso.</span>
+            </li>
+            <li style="--k:4">
+              <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9h6M7 12.5h10"/></svg></span>
+              <b>Panel</b><span class="t">Te llega por WebSocket al navegador.</span>
+            </li>
+          </ol>
+        </div>
+        <p class="stack small">Hecho con <b>Python</b> y <b>FastAPI</b> en el backend, y <b>TypeScript</b> con <b>Vite</b> en el panel. Todo corre en tu máquina.</p>
       </section>
 
       <section class="wrap sec" id="demo" aria-labelledby="h-demo">
-        <h2 id="h-demo"><span class="num mono">02</span> Pruébalo ahora</h2>
+        <h2 id="h-demo"><span class="num mono">04</span> Pruébalo ahora</h2>
         <p class="sub">Esto es el panel real funcionando con datos de Canadá 2024. Ya está en marcha: cambia la velocidad o páusala.</p>
         <div class="frame">
-          <div class="frame-bar mono" aria-hidden="true"><i></i><i></i><i></i><span>pitwall / app.html</span></div>
+          <div class="frame-bar mono" aria-hidden="true"><i></i><i></i><i></i><span>pitwall / app.html</span><em><u></u>Replay · Canadá 2024</em></div>
           <iframe src="/app.html" title="Demo interactiva del panel de pitwall" loading="lazy"></iframe>
         </div>
         <p class="small"><a href="/app.html">Abrir la demo a pantalla completa</a></p>
       </section>
 
-      <section class="wrap sec" id="como-funciona" aria-labelledby="h-como">
-        <h2 id="h-como"><span class="num mono">03</span> Cómo funciona</h2>
-        <ol class="flow mono">
-          <li><b>Datos</b><span>Cronometraje oficial de F1 (SignalR) en directo. OpenF1 para carreras pasadas.</span></li>
-          <li><b>Estado</b><span>Se reconstruye la carrera vuelta a vuelta.</span></li>
-          <li><b>Estrategia</b><span>Se calculan gaps, ritmos y desgaste.</span></li>
-          <li><b>Alertas</b><span>Se decide qué merece un aviso.</span></li>
-          <li><b>Panel</b><span>Te llega por WebSocket al navegador.</span></li>
-        </ol>
-        <p class="stack small">Hecho con <b>Python</b> y <b>FastAPI</b> en el backend, y <b>TypeScript</b> con <b>Vite</b> en el panel. Todo corre en tu máquina.</p>
-      </section>
-
       <section class="wrap sec" id="usalo" aria-labelledby="h-usalo">
-        <h2 id="h-usalo"><span class="num mono">04</span> Úsalo en tu PC</h2>
+        <h2 id="h-usalo"><span class="num mono">05</span> Úsalo en tu PC</h2>
+        <p class="sub">Tres pasos y lo tienes funcionando en tu máquina, sin cuentas ni claves.</p>
         <ol class="steps">
           <li>
             <h3>Descárgalo</h3>
             <p>Baja el zip de la <a href="https://github.com/Hugororo2003/pitwall/releases/latest" rel="noopener">última release</a> o clona el repo:</p>
-            <pre class="mono"><code>git clone https://github.com/Hugororo2003/pitwall.git</code></pre>
+            <div class="code"><pre class="mono" tabindex="0"><code>git clone https://github.com/Hugororo2003/pitwall.git</code></pre></div>
           </li>
           <li>
             <h3>Ejecútalo</h3>
             <p>En Windows haz doble clic en <code class="mono">iniciar.bat</code>. En macOS o Linux:</p>
-            <pre class="mono"><code>./iniciar.sh</code></pre>
+            <div class="code"><pre class="mono" tabindex="0"><code>./iniciar.sh</code></pre></div>
           </li>
           <li>
             <h3>Ábrelo</h3>
@@ -112,12 +317,17 @@
 
     <footer class="foot">
       <div class="wrap">
+        <div class="foot-top">
+          <a class="brand" href="#top" aria-label="pitwall, volver arriba"><span class="dot" aria-hidden="true"></span>pitwall</a>
+          <p class="small muted foot-tag">Ingeniero de carrera de F1, en tu PC.</p>
+          <p class="small foot-links">
+            <a href="https://github.com/Hugororo2003/pitwall" rel="noopener">Repositorio</a>
+            <a href="https://github.com/Hugororo2003" rel="noopener">GitHub</a>
+            <a href="https://hugorodriguez.vercel.app/es" rel="noopener">Hugo Rodríguez</a>
+          </p>
+        </div>
         <p class="legal">Proyecto personal no oficial, sin relación con la Formula 1, la FIA ni sus equipos. Datos de OpenF1 y del cronometraje público de F1, solo para uso personal y no comercial. F1 y Formula 1 son marcas de Formula One Licensing B.V.</p>
-        <p class="small">
-          Licencia MIT · Hecho por <a href="https://hugorodriguez.vercel.app/es" rel="noopener">Hugo Rodríguez</a> ·
-          <a href="https://github.com/Hugororo2003" rel="noopener">GitHub</a> ·
-          <a href="https://github.com/Hugororo2003/pitwall" rel="noopener">Repositorio</a>
-        </p>
+        <p class="small muted">Licencia MIT · Hecho por <a href="https://hugorodriguez.vercel.app/es" rel="noopener">Hugo Rodríguez</a></p>
       </div>
     </footer>
 

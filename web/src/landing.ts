@@ -1,18 +1,20 @@
 import './landing.css';
+import { runIntro } from './landing/intro';
+import { initHero } from './landing/hero-tower';
+import { initProgress } from './landing/progress';
+import { initNavSpy } from './landing/nav';
+import { initStory } from './landing/story';
+import { initStats } from './landing/stats';
+import { initCards } from './landing/cards';
+import { initPipeline } from './landing/pipeline';
+import { initCopy } from './landing/copy';
 
-// Marks the nav link of the section in view (progressive enhancement; the page works without it).
-const links = document.querySelectorAll<HTMLAnchorElement>('.nav nav a');
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        links.forEach((a) =>
-          a.toggleAttribute('aria-current', a.getAttribute('href') === `#${e.target.id}`),
-        );
-      }
-    },
-    { rootMargin: '-40% 0px -55% 0px' },
-  );
-  document.querySelectorAll('main section[id]').forEach((s) => io.observe(s));
-}
+const raceStart = runIntro();
+initProgress();
+initNavSpy();
+initPipeline();
+initCopy();
+void initHero(raceStart);
+void initStory();
+void initStats();
+void initCards();

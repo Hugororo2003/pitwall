@@ -52,7 +52,7 @@ cd ..
 .venv\Scripts\python -m backend.server                    # en macOS/Linux: .venv/bin/python -m backend.server
 ```
 
-Requisitos: Python 3.11 o superior y Node.js 20 o superior (solo para compilar el panel).
+Requisitos: Python 3.11 o superior y Node.js 22.19 o superior (solo para compilar el panel).
 
 ## Uso
 
@@ -114,7 +114,7 @@ Demo estática (sin backend):
 
 ```bash
 cd web
-npm run build:demo
+npm run build:demo   # genera web/dist-demo (la demo de Vercel); el panel real sigue en web/dist
 cd ..
 python -m backend.tools.export_demo --year 2024 --country Canada
 ```
