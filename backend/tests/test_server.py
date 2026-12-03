@@ -106,3 +106,16 @@ def test_favourites_endpoint_and_empty_state(client):
     with client.websocket_connect("/ws") as ws:
         _, snap = _until(ws, lambda s: s["replay"]["finished"])
     assert all((not a["drivers"]) or {1, 16} & set(a["drivers"]) for a in snap["alerts"])
+
+
+def test_root_redirects_to_panel_when_web_dist_is_built(events, tmp_path, monkeypatch):
+    import backend.server.app as appmod
+
+    (tmp_path / "app.html").write_text("<html></html>")
+    (tmp_path / "index.html").write_text("<html>landing</html>")
+    monkeypatch.setattr(appmod, "WEB_DIST", tmp_path)
+    with TestClient(create_app(loader=lambda req: events)) as c:
+        r = c.get("/", follow_redirects=False)
+        assert r.status_code in (302, 307)
+        assert r.headers["location"] == "/app.html"
+        assert c.get("/app.html").status_code == 200

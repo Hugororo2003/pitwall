@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>pitwall — panel</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="gp">
+        <span id="gp" class="gp-name">Sin carrera cargada</span>
+        <span id="lap" class="lap-counter"></span>
+      </div>
+      <div class="status-row">
+        <span id="track" class="pill pill-track">—</span>
+        <span id="weather" class="muted"></span>
+        <span id="rain" class="pill pill-dry">—</span>
+      </div>
+      <span id="conn" class="pill pill-off">Sin conexión</span>
+    </header>
+
+    <section class="controls">
+      <label>Año <input id="year" type="number" min="2023" max="2100" value="2024" /></label>
+      <label>Carrera <select id="race"></select></label>
+      <label>Vueltas <input id="laps" type="number" min="1" max="100" placeholder="auto" /></label>
+      <button id="start" class="btn primary">Iniciar</button>
+      <button id="pause" class="btn" disabled>Pausa</button>
+      <div id="speeds" class="speeds">
+        <button class="btn speed" data-speed="1x">1x</button>
+        <button class="btn speed" data-speed="10x">10x</button>
+        <button class="btn speed" data-speed="30x">30x</button>
+        <button class="btn speed" data-speed="max">max</button>
+      </div>
+      <span id="replay" class="muted"></span>
+      <span id="status" class="error"></span>
+    </section>
+
+    <main>
+      <section class="panel tower-panel">
+        <table class="tower">
+          <thead>
+            <tr>
+              <th>P</th><th>No</th><th>Piloto</th><th>Gap</th><th>Int</th>
+              <th>Última</th><th>Mejor</th><th>Neumático</th><th>Edad</th><th>Paradas</th><th>★</th>
+            </tr>
+          </thead>
+          <tbody id="tower"></tbody>
+        </table>
+      </section>
+      <aside class="side">
+        <section class="panel avisos">
+          <h2>Avisos de estrategia</h2>
+          <div class="alert-tools">
+            <label class="chk"><input id="alerts-favs" type="checkbox" /> Solo favoritos</label>
+            <button id="alerts-notify" class="btn small" title="Notificaciones del navegador">Notificaciones: activar</button>
+            <label class="chk"><input id="alerts-sound" type="checkbox" /> Sonido</label>
+            <label class="chk"><input id="alerts-voice" type="checkbox" /> Voz de radio</label>
+          </div>
+          <ul id="alerts" class="alert-list"></ul>
+        </section>
+        <section class="panel avisos">
+          <h2>Dirección de carrera</h2>
+          <ul id="rc" class="rc-list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

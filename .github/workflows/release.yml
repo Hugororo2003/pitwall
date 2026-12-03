@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Compilar el panel web
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Empaquetar pitwall-<tag>.zip
+        env:
+          STAGE: ${{ runner.temp }}/stage
+        run: |
+          set -e
+          DEST="$STAGE/pitwall"
+          rm -rf "$STAGE"
+          mkdir -p "$DEST/web"
+          cp -r backend "$DEST/backend"
+          rm -rf "$DEST/backend/tests"
+          find "$DEST" -type d -name __pycache__ -prune -exec rm -rf {} +
+          cp -r web/dist "$DEST/web/dist"
+          cp requirements.txt iniciar.bat iniciar.sh LICENSE README.md "$DEST/"
+          cd "$STAGE"
+          zip -r -q "$GITHUB_WORKSPACE/pitwall-$GITHUB_REF_NAME.zip" pitwall
+
+      - name: Crear la release de GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" pitwall-*.zip --title "pitwall $GITHUB_REF_NAME" --generate-notes

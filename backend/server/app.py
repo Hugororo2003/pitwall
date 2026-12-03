@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Callable, List, Literal, Optional, Sequence, Union
 
 from fastapi import FastAPI, HTTPException, Query, WebSocket
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -124,7 +124,11 @@ def create_app(loader: Optional[Callable[[StartRequest], Sequence[ev.FeedEvent]]
     register_live_routes(app, manager)  # /api/live/* (backend/server/live.py)
 
     # Registered last so the API and /ws routes take precedence over the static files.
-    if (WEB_DIST / "index.html").exists():
+    if (WEB_DIST / "app.html").exists():
+        @app.get("/", include_in_schema=False)
+        async def _root() -> RedirectResponse:
+            return RedirectResponse("/app.html")
+
         app.mount("/", StaticFiles(directory=str(WEB_DIST), html=True), name="web")
 
     return app

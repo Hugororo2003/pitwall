@@ -3,68 +3,124 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>F1 · Ingeniero de carrera</title>
+    <title>pitwall — ingeniero de carrera de F1</title>
+    <meta name="description" content="Tu ingeniero de carrera de F1, en tu PC: tiempos en directo y avisos de estrategia (ventana de parada, undercut, SC/VSC, lluvia). Gratis, de código abierto y sin cuentas." />
+    <meta name="theme-color" content="#0d0f12" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="pitwall" />
+    <meta property="og:title" content="pitwall — ingeniero de carrera de F1" />
+    <meta property="og:description" content="Tiempos en directo y avisos de estrategia de F1 en tu PC. Prueba la demo en el navegador." />
+    <meta name="twitter:card" content="summary" />
   </head>
-  <body>
-    <header class="topbar">
-      <div class="gp">
-        <span id="gp" class="gp-name">Sin carrera cargada</span>
-        <span id="lap" class="lap-counter"></span>
+  <body class="landing">
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+
+    <header class="nav">
+      <div class="wrap nav-in">
+        <a class="brand" href="#top" aria-label="pitwall, inicio"><span class="dot" aria-hidden="true"></span>pitwall</a>
+        <nav aria-label="Principal">
+          <a href="#que-hace">Qué hace</a>
+          <a href="#demo">Demo</a>
+          <a href="#como-funciona">Cómo funciona</a>
+          <a href="#usalo">Úsalo</a>
+        </nav>
       </div>
-      <div class="status-row">
-        <span id="track" class="pill pill-track">—</span>
-        <span id="weather" class="muted"></span>
-        <span id="rain" class="pill pill-dry">—</span>
-      </div>
-      <span id="conn" class="pill pill-off">Sin conexión</span>
     </header>
 
-    <section class="controls">
-      <label>Año <input id="year" type="number" min="2023" max="2100" value="2024" /></label>
-      <label>Carrera <select id="race"></select></label>
-      <label>Vueltas <input id="laps" type="number" min="1" max="100" placeholder="auto" /></label>
-      <button id="start" class="btn primary">Iniciar</button>
-      <button id="pause" class="btn" disabled>Pausa</button>
-      <div id="speeds" class="speeds">
-        <button class="btn speed" data-speed="1x">1x</button>
-        <button class="btn speed" data-speed="10x">10x</button>
-        <button class="btn speed" data-speed="30x">30x</button>
-        <button class="btn speed" data-speed="max">max</button>
-      </div>
-      <span id="replay" class="muted"></span>
-      <span id="status" class="error"></span>
-    </section>
-
-    <main>
-      <section class="panel tower-panel">
-        <table class="tower">
-          <thead>
-            <tr>
-              <th>P</th><th>No</th><th>Piloto</th><th>Gap</th><th>Int</th>
-              <th>Última</th><th>Mejor</th><th>Neumático</th><th>Edad</th><th>Paradas</th><th>★</th>
-            </tr>
-          </thead>
-          <tbody id="tower"></tbody>
-        </table>
+    <main id="contenido">
+      <section class="hero wrap" id="top">
+        <p class="eyebrow mono">PIT WALL · EN DIRECTO</p>
+        <h1>Tu ingeniero de carrera de F1, <span class="accent">en tu PC</span>.</h1>
+        <p class="lead">Tiempos en directo y avisos de estrategia mientras ves la carrera. Te dice cuándo parar, quién te amenaza y cuándo se te va el neumático, sin que tengas que estar mirando todas las columnas.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="/app.html">Ver demo</a>
+          <a class="btn btn-ghost" href="https://github.com/Hugororo2003/pitwall" rel="noopener">Descárgalo en GitHub</a>
+        </div>
+        <p class="mono small muted">Demo: GP de Canadá 2024, sin instalar nada.</p>
       </section>
-      <aside class="side">
-        <section class="panel avisos">
-          <h2>Avisos de estrategia</h2>
-          <div class="alert-tools">
-            <label class="chk"><input id="alerts-favs" type="checkbox" /> Solo favoritos</label>
-            <button id="alerts-notify" class="btn small" title="Notificaciones del navegador">Notificaciones: activar</button>
-            <label class="chk"><input id="alerts-sound" type="checkbox" /> Sonido</label>
-            <label class="chk"><input id="alerts-voice" type="checkbox" /> Voz de radio</label>
-          </div>
-          <ul id="alerts" class="alert-list"></ul>
-        </section>
-        <section class="panel avisos">
-          <h2>Dirección de carrera</h2>
-          <ul id="rc" class="rc-list"></ul>
-        </section>
-      </aside>
+
+      <section class="wrap sec" id="que-hace" aria-labelledby="h-que">
+        <h2 id="h-que"><span class="num mono">01</span> Qué hace</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Torre de tiempos en vivo</h3>
+            <p>Posiciones, gaps e intervalos, última vuelta y mejor, neumático, edad y paradas de cada piloto. Marca tus favoritos y sigue solo lo que te importa.</p>
+          </article>
+          <article class="card">
+            <h3>Modo replay</h3>
+            <p>Reproduce carreras pasadas a 1x, 10x, 30x o a máxima velocidad. Ideal para probarlo sin esperar a un fin de semana de carrera.</p>
+          </article>
+          <article class="card wide">
+            <h3>Avisos de estrategia</h3>
+            <ul class="alerts mono">
+              <li><b>Ventana de parada</b><span>cuándo te toca entrar a boxes</span></li>
+              <li><b>Amenaza de undercut</b><span>el de atrás puede pasarte parando antes</span></li>
+              <li><b>Parada barata</b><span>con coche de seguridad o virtual</span></li>
+              <li><b>Diferencia que se cierra</b><span>quién se acerca y a qué ritmo</span></li>
+              <li><b>Caída del neumático</b><span>tus vueltas empiezan a empeorar</span></li>
+              <li><b>Lluvia</b><span>cambios en la pista que cambian la estrategia</span></li>
+              <li><b>Dirección de carrera</b><span>banderas, sanciones e incidentes</span></li>
+            </ul>
+            <p class="small muted">Avisos con notificación del navegador, sonido o voz de radio, como tú prefieras.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="wrap sec" id="demo" aria-labelledby="h-demo">
+        <h2 id="h-demo"><span class="num mono">02</span> Pruébalo ahora</h2>
+        <p class="sub">Esto es el panel real funcionando con datos de Canadá 2024. Dale a Iniciar.</p>
+        <div class="frame">
+          <div class="frame-bar mono" aria-hidden="true"><i></i><i></i><i></i><span>pitwall / app.html</span></div>
+          <iframe src="/app.html" title="Demo interactiva del panel de pitwall" loading="lazy"></iframe>
+        </div>
+        <p class="small"><a href="/app.html">Abrir la demo a pantalla completa</a></p>
+      </section>
+
+      <section class="wrap sec" id="como-funciona" aria-labelledby="h-como">
+        <h2 id="h-como"><span class="num mono">03</span> Cómo funciona</h2>
+        <ol class="flow mono">
+          <li><b>Datos</b><span>Cronometraje oficial de F1 (SignalR) en directo. OpenF1 para carreras pasadas.</span></li>
+          <li><b>Estado</b><span>Se reconstruye la carrera vuelta a vuelta.</span></li>
+          <li><b>Estrategia</b><span>Se calculan gaps, ritmos y desgaste.</span></li>
+          <li><b>Alertas</b><span>Se decide qué merece un aviso.</span></li>
+          <li><b>Panel</b><span>Te llega por WebSocket al navegador.</span></li>
+        </ol>
+        <p class="stack small">Hecho con <b>Python</b> y <b>FastAPI</b> en el backend, y <b>TypeScript</b> con <b>Vite</b> en el panel. Todo corre en tu máquina.</p>
+      </section>
+
+      <section class="wrap sec" id="usalo" aria-labelledby="h-usalo">
+        <h2 id="h-usalo"><span class="num mono">04</span> Úsalo en tu PC</h2>
+        <ol class="steps">
+          <li>
+            <h3>Descárgalo</h3>
+            <p>Baja el zip de la <a href="https://github.com/Hugororo2003/pitwall/releases/latest" rel="noopener">última release</a> o clona el repo:</p>
+            <pre class="mono"><code>git clone https://github.com/Hugororo2003/pitwall.git</code></pre>
+          </li>
+          <li>
+            <h3>Ejecútalo</h3>
+            <p>En Windows haz doble clic en <code class="mono">iniciar.bat</code>. En macOS o Linux:</p>
+            <pre class="mono"><code>./iniciar.sh</code></pre>
+          </li>
+          <li>
+            <h3>Ábrelo</h3>
+            <p>Se abre en <code class="mono">http://127.0.0.1:8000</code>. Necesitas Python 3.11 o superior.</p>
+          </li>
+        </ol>
+      </section>
     </main>
 
-    <script type="module" src="/src/main.ts"></script>
+    <footer class="foot">
+      <div class="wrap">
+        <p class="legal">Proyecto personal no oficial, sin relación con la Formula 1, la FIA ni sus equipos. Datos de OpenF1 y del cronometraje público de F1, solo para uso personal y no comercial. F1 y Formula 1 son marcas de Formula One Licensing B.V.</p>
+        <p class="small">
+          Licencia MIT · Hecho por <a href="https://hugorodriguez.vercel.app/es" rel="noopener">Hugo Rodríguez</a> ·
+          <a href="https://github.com/Hugororo2003" rel="noopener">GitHub</a> ·
+          <a href="https://github.com/Hugororo2003/pitwall" rel="noopener">Repositorio</a>
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/landing.ts"></script>
   </body>
 </html>
