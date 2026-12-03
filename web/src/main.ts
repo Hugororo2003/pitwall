@@ -1,5 +1,5 @@
 import './style.css';
-import { connectSnapshots, getRaces, postJSON } from './api';
+import { DEMO, DemoSource, connectSnapshots, getRaces, postJSON } from './api';
 import { TYRE_STYLE, esc, fmtClock, fmtGap, fmtLap, fmtTemp, speedLabel } from './format';
 import { initAlerts, refreshAlerts, resetAnnouncements, updateAlerts } from './alerts';
 import type { RaceSession, Row, Snapshot } from './types';
@@ -16,6 +16,8 @@ function $<T extends HTMLElement>(id: string): T {
 let favs: Set<string> = loadFavs();
 let selectedSpeed = '10x';
 let lastSnapshot: Snapshot | null = null;
+let demo: DemoSource | null = null;
+let demoTitle = '';
 
 function loadFavs(): Set<string> {
   try {
@@ -33,6 +35,7 @@ function saveFavs(): void {
 
 /** Tell the backend which drivers are favourites so it can raise their alerts' priority. */
 function syncFavs(): void {
+  if (DEMO) return;
   void postJSON('/api/favourites', { drivers: [...favs].map(Number), only: false }).catch(() => undefined);
 }
 
@@ -135,6 +138,7 @@ function renderReplay(s: Snapshot): void {
     el.status.textContent = `Error en la reproducción: ${r.error}`;
     return;
   }
+  if (DEMO) el.conn.textContent = `Demo · ${demoTitle}`;
   const state = r.finished ? 'Carrera terminada' : r.paused ? 'Pausado' : 'Reproduciendo';
   el.replay.textContent = s.session
     ? `${state} · ${speedLabel(r.speed)} · t+${fmtClock(r.offset_seconds)}`
@@ -155,6 +159,7 @@ function setConnected(ok: boolean): void {
     resetAnnouncements();
     syncFavs();
   }
+  if (DEMO) return;
   el.conn.textContent = ok ? 'Conectado' : 'Sin conexión, reintentando…';
   el.conn.className = `pill ${ok ? 'pill-on' : 'pill-off'}`;
 }
@@ -193,6 +198,13 @@ function wire(): void {
   el.year.addEventListener('change', () => void loadRaces());
 
   el.start.addEventListener('click', () => {
+    if (demo) {
+      void withStatus('Cargando demo…', async () => {
+        demoTitle = await demo!.load(el.race.value);
+        demo!.setSpeed(demoSpeed());
+      });
+      return;
+    }
     const sessionKey = Number(el.race.value);
     if (!sessionKey) {
       el.status.textContent = 'Elige una carrera';
@@ -211,6 +223,10 @@ function wire(): void {
   });
 
   el.pause.addEventListener('click', () => {
+    if (demo) {
+      demo.togglePause();
+      return;
+    }
     if (!lastSnapshot) return;
     const action = lastSnapshot.replay.paused ? 'resume' : 'pause';
     void withStatus('', () => postJSON('/api/replay/control', { action }));
@@ -220,6 +236,10 @@ function wire(): void {
     const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('.speed');
     if (!btn?.dataset.speed) return;
     selectedSpeed = btn.dataset.speed;
+    if (demo) {
+      demo.setSpeed(demoSpeed());
+      return;
+    }
     if (lastSnapshot?.session) {
       void withStatus('', () => postJSON('/api/replay/control', { action: 'speed', speed: selectedSpeed }));
     } else {
@@ -239,8 +259,37 @@ function wire(): void {
   });
 }
 
+// ------------------------------------------------------------------ demo mode
+function demoSpeed(): number {
+  const n = parseInt(selectedSpeed, 10);
+  return Number.isFinite(n) && n > 0 ? n : 10;
+}
+
+async function bootDemo(): Promise<void> {
+  demo = new DemoSource(render);
+  el.year.closest('label')?.setAttribute('hidden', '');
+  el.laps.closest('label')?.setAttribute('hidden', '');
+  el.speeds.querySelector('[data-speed="max"]')?.setAttribute('hidden', '');
+  el.start.textContent = 'Reiniciar';
+  el.conn.textContent = 'Demo';
+  el.conn.className = 'pill pill-on';
+  try {
+    const list = await demo.list();
+    if (list.length === 0) throw new Error('No hay demos disponibles');
+    el.race.innerHTML = list.map((d) => `<option value="${esc(d.slug)}">${esc(d.title)}</option>`).join('');
+    demoTitle = await demo.load(list[0].slug);
+    demo.setSpeed(demoSpeed());
+  } catch (err) {
+    el.status.textContent = `No se pudo cargar la demo: ${(err as Error).message}`;
+  }
+}
+
 // ------------------------------------------------------------------ boot
 wire();
 initAlerts(() => favs);
-void loadRaces();
-connectSnapshots(render, setConnected);
+if (DEMO) {
+  void bootDemo();
+} else {
+  void loadRaces();
+  connectSnapshots(render, setConnected);
+}

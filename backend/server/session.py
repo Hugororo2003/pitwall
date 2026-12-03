@@ -90,11 +90,53 @@ class Run:
         self.gate.set()
         self.engine.resume()
 
+    def apply(self, e: ev.FeedEvent) -> list:
+        """Feed one event through state and alerts; returns the alerts it raised. Shared with the
+        offline demo exporter so both run the exact same pipeline."""
+        self.state.apply(e)
+        muted = self.mute_until is not None and e.ts <= self.mute_until
+        try:
+            return self.alerts.process(self.state, e, quiet=muted)
+        except Exception:  # an alert bug must never stop the replay
+            log.exception("alert engine failed")
+            return []
+
     def offset(self) -> float:
         """Seconds of race time replayed so far (clamped at 0 during the pre-race setup)."""
         if self.anchor is None or self.state.clock is None:
             return 0.0
         return max(0.0, (self.state.clock - self.anchor).total_seconds())
+
+
+def build_snapshot(run: Optional[Run]) -> dict:
+    """The dict the WebSocket sends (before jsonable())."""
+    if run is None:
+        return {"session": None, "tower": [], "race_control": [],
+                "alerts": [],
+                "replay": {"speed": None, "paused": False, "offset_seconds": 0.0,
+                           "finished": False, "error": None}}
+    st = run.state
+    tower = st.tower()
+    for row in tower:  # tower() has no colour; add it for the team colour bar
+        c = st.drivers[row["no"]].team_colour
+        row["colour"] = f"#{c}" if c else None
+    st_alerts = list(run.alerts.history)[-ALERT_TAIL:]
+    rc = [{"ts": e.ts, "lap": e.lap, "category": e.category, "flag": e.flag, "message": e.message}
+          for e in st.race_control[-RC_TAIL:]]
+    return {
+        "session": {
+            "name": run.meeting or st.circuit, "country": st.country, "year": st.year,
+            "lap": st.lap_count, "total_laps": st.total_laps, "track_status": st.track_status,
+            "weather": st.weather,
+        },
+        "tower": tower,
+        "race_control": rc,
+        "alerts": list(st_alerts),
+        "replay": {
+            "speed": "max" if math.isinf(run.speed) else run.speed, "paused": run.paused,
+            "offset_seconds": round(run.offset(), 1), "finished": run.finished, "error": run.error,
+        },
+    }
 
 
 class SessionManager:
@@ -177,14 +219,8 @@ class SessionManager:
             async for e in run.engine:
                 if not run.gate.is_set():  # manager-level pause also covers fast-forward events
                     await run.gate.wait()
-                run.state.apply(e)
+                new_alerts = run.apply(e)
                 n += 1
-                muted = run.mute_until is not None and e.ts <= run.mute_until
-                try:
-                    new_alerts = run.alerts.process(run.state, e, quiet=muted)
-                except Exception:  # an alert bug must never stop the replay
-                    log.exception("alert engine failed")
-                    new_alerts = []
                 urgent = bool(new_alerts) or isinstance(e, (ev.RaceControlMessage, ev.TrackStatusUpdate))
                 self._notify(urgent=urgent)
                 if n % YIELD_EVERY == 0:
@@ -199,34 +235,7 @@ class SessionManager:
 
     # ------------------------------------------------------------ snapshots
     def snapshot(self) -> dict:
-        run = self.run
-        if run is None:
-            return {"session": None, "tower": [], "race_control": [],
-                    "alerts": [],
-                    "replay": {"speed": None, "paused": False, "offset_seconds": 0.0,
-                               "finished": False, "error": None}}
-        st = run.state
-        tower = st.tower()
-        for row in tower:  # tower() has no colour; add it for the team colour bar
-            c = st.drivers[row["no"]].team_colour
-            row["colour"] = f"#{c}" if c else None
-        st_alerts = list(run.alerts.history)[-ALERT_TAIL:]
-        rc = [{"ts": e.ts, "lap": e.lap, "category": e.category, "flag": e.flag, "message": e.message}
-              for e in st.race_control[-RC_TAIL:]]
-        return {
-            "session": {
-                "name": run.meeting or st.circuit, "country": st.country, "year": st.year,
-                "lap": st.lap_count, "total_laps": st.total_laps, "track_status": st.track_status,
-                "weather": st.weather,
-            },
-            "tower": tower,
-            "race_control": rc,
-            "alerts": list(st_alerts),
-            "replay": {
-                "speed": "max" if math.isinf(run.speed) else run.speed, "paused": run.paused,
-                "offset_seconds": round(run.offset(), 1), "finished": run.finished, "error": run.error,
-            },
-        }
+        return build_snapshot(self.run)
 
     def snapshot_json(self) -> str:
         return json.dumps(jsonable(self.snapshot()), allow_nan=False)
