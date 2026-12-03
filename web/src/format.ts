@@ -12,10 +12,14 @@ export function fmtLap(t: number | null): string {
   return `${m}:${s.toFixed(3).padStart(6, '0')}`;
 }
 
-/** Gap/interval: seconds -> "+1.234", lapped text as-is, null -> "—". */
+/** Gap/interval: seconds -> "+1.234", lapped ("+1 LAP"/"+2 LAPS") -> "+1 vuelta"/"+2 vueltas", null -> "—". */
 export function fmtGap(g: number | string | null): string {
   if (g === null) return '—';
-  if (typeof g === 'string') return esc(g);
+  if (typeof g === 'string') {
+    const m = /^\+?\s*(\d+)\s*(?:L|LAPS?)$/i.exec(g.trim());
+    if (m) return `+${m[1]} ${Number(m[1]) === 1 ? 'vuelta' : 'vueltas'}`;
+    return esc(g);
+  }
   return `+${g.toFixed(3)}`;
 }
 
@@ -34,12 +38,13 @@ export function fmtTemp(t: number | null): string {
   return t === null ? '—' : `${t.toFixed(1)}°C`;
 }
 
-export const TYRE_STYLE: Record<string, { letter: string; colour: string; ink: string }> = {
-  SOFT: { letter: 'S', colour: '#e10600', ink: '#fff' },
-  MEDIUM: { letter: 'M', colour: '#ffd500', ink: '#111' },
-  HARD: { letter: 'H', colour: '#f2f2f2', ink: '#111' },
-  INTERMEDIATE: { letter: 'I', colour: '#2ecc71', ink: '#111' },
-  WET: { letter: 'W', colour: '#3498ff', ink: '#fff' },
+/** Letra y clase CSS (`.tyre.t-*`, colores en los tokens `--tyre-*` de style.css). */
+export const TYRE_STYLE: Record<string, { letter: string; cls: string }> = {
+  SOFT: { letter: 'S', cls: 't-soft' },
+  MEDIUM: { letter: 'M', cls: 't-medium' },
+  HARD: { letter: 'H', cls: 't-hard' },
+  INTERMEDIATE: { letter: 'I', cls: 't-inter' },
+  WET: { letter: 'W', cls: 't-wet' },
 };
 
 export function speedLabel(speed: number | 'max' | null): string {

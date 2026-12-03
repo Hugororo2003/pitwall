@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>pitwall — panel</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23e10600'/></svg>" />
   </head>
   <body>
     <header class="topbar">
@@ -19,7 +20,7 @@
       <span id="conn" class="pill pill-off">Sin conexión</span>
     </header>
 
-    <section class="controls">
+    <section class="controls" aria-label="Configuración de la carrera">
       <div id="mode" class="seg" hidden>
         <button class="btn seg-btn active" data-mode="replay">Repetición</button>
         <button class="btn seg-btn" data-mode="live">Directo</button>
@@ -28,19 +29,22 @@
         <label class="chk"><input id="live-record" type="checkbox" /> Grabar sesión</label>
         <button id="live-go" class="btn primary">Conectar</button>
       </span>
-      <label class="replay-only">Año <input id="year" type="number" min="2023" max="2100" value="2024" /></label>
-      <label class="replay-only">Carrera <select id="race"></select></label>
-      <label class="replay-only">Vueltas <input id="laps" type="number" min="1" max="100" placeholder="auto" /></label>
-      <button id="start" class="btn primary replay-only">Iniciar</button>
+      <div id="setup" class="setup">
+        <label class="replay-only">Año <input id="year" type="number" min="2023" max="2100" value="2024" /></label>
+        <label class="replay-only">Carrera <select id="race"></select></label>
+        <label class="replay-only">Vueltas <input id="laps" type="number" min="1" max="100" placeholder="auto" /></label>
+        <button id="start" class="btn primary replay-only">Iniciar</button>
+      </div>
+      <button id="change-race" class="btn replay-only" title="Mostrar los controles para elegir otra carrera">Cambiar carrera</button>
       <button id="pause" class="btn replay-only" disabled>Pausa</button>
-      <div id="speeds" class="speeds replay-only">
+      <div id="speeds" class="seg replay-only">
         <button class="btn speed" data-speed="1x">1x</button>
         <button class="btn speed" data-speed="10x">10x</button>
         <button class="btn speed" data-speed="30x">30x</button>
         <button class="btn speed" data-speed="max">max</button>
       </div>
       <span id="replay" class="muted"></span>
-      <span id="status" class="error"></span>
+      <span id="status" class="status-msg" role="status" aria-live="polite"></span>
     </section>
 
     <main>
@@ -48,8 +52,8 @@
         <table class="tower">
           <thead>
             <tr>
-              <th>P</th><th>No</th><th>Piloto</th><th>Gap</th><th>Int</th>
-              <th>Última</th><th>Mejor</th><th>Neumático</th><th>Edad</th><th>Paradas</th><th>★</th>
+              <th>P</th><th class="num">No</th><th>Piloto</th><th class="num">Gap</th><th class="num" title="Intervalo con el coche de delante">Int</th>
+              <th class="num">Última</th><th class="num">Mejor</th><th>Neumático</th><th class="num col-opt">Edad</th><th class="num col-opt">Paradas</th><th><span class="sr-only">Favorito</span></th>
             </tr>
           </thead>
           <tbody id="tower"></tbody>

@@ -27,6 +27,8 @@ function loadPrefs(): Prefs {
 
 const prefs = loadPrefs();
 const seen = new Set<string>();
+const NEW_MS = 20_000; // una alerta recién llegada se resalta este tiempo
+const arrivedAt = new Map<string, number>(); // `${id}|${text}` -> Date.now() de llegada
 let primed = false; // the first list we see (page load / reconnect) is shown but not announced
 let lastList: AlertItem[] = [];
 let getFavs: () => Set<string> = () => new Set();
@@ -110,12 +112,15 @@ function render(): void {
     ul.innerHTML = `<li class="empty">${prefs.onlyFavs ? 'Sin avisos de tus favoritos' : 'Sin avisos todavía'}</li>`;
     return;
   }
+  const now = Date.now();
   ul.innerHTML = [...items]
     .reverse() // newest first
-    .map(
-      (a) =>
-        `<li class="p-${a.priority}"><div class="meta">V${a.lap} · ${esc(a.priority)} · ${esc(TYPE_LABEL[a.type] ?? a.type.replace(/_/g, ' '))}</div>${esc(a.text)}</li>`,
-    )
+    .map((a) => {
+      const isNew = now - (arrivedAt.get(`${a.id}|${a.text}`) ?? 0) < NEW_MS;
+      const tag = isNew ? '<span class="tag-new">NUEVO</span>' : '';
+      const type = TYPE_LABEL[a.type] ?? a.type.replace(/_/g, ' ');
+      return `<li class="p-${a.priority}${isNew ? ' is-new' : ''}"><div class="meta">V${a.lap} · ${esc(a.priority)} · ${esc(type)}${tag}</div>${esc(a.text)}</li>`;
+    })
     .join('');
 }
 
@@ -137,10 +142,14 @@ function renderControls(): void {
 
 /** Called with the `alerts` array of every snapshot. */
 export function updateAlerts(list: AlertItem[]): void {
-  if (list.length === 0) seen.clear(); // a new replay restarts the ids
+  if (list.length === 0) {
+    seen.clear(); // a new replay restarts the ids
+    arrivedAt.clear();
+  }
   lastList = list;
   const fresh = list.filter((a) => !seen.has(`${a.id}|${a.text}`));
   fresh.forEach((a) => seen.add(`${a.id}|${a.text}`));
+  if (primed) fresh.forEach((a) => arrivedAt.set(`${a.id}|${a.text}`, Date.now()));
   if (primed) visible(fresh).slice(-MAX_ANNOUNCE).forEach(announce);
   primed = true;
   render();

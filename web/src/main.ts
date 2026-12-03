@@ -69,7 +69,14 @@ const el = {
   liveControls: $<HTMLElement>('live-controls'),
   liveRecord: $<HTMLInputElement>('live-record'),
   liveGo: $<HTMLButtonElement>('live-go'),
+  changeRace: $<HTMLButtonElement>('change-race'),
 };
+
+/** Mensaje de estado: texto normal, o error (se pinta en rojo con `is-error`). */
+function setStatus(msg: string, isError = false): void {
+  el.status.textContent = msg;
+  el.status.classList.toggle('is-error', isError);
+}
 
 // ------------------------------------------------------------------ rendering
 function renderHeader(s: Snapshot): void {
@@ -101,10 +108,15 @@ function rowHtml(r: Row, fastest: number | null): string {
   if (isFav) classes.push('fav');
   if (r.retired) classes.push('out');
   const bestClass = r.best !== null && r.best === fastest ? 'purple' : '';
+  // última vuelta: morada si iguala la mejor de la carrera, verde si es la mejor personal del piloto
+  const lastClass =
+    r.last === null || fastest === null ? '' : r.last <= fastest ? 'purple'
+    // with a single lap the last lap is always the personal best: only colour it from lap 2 on
+    : r.last === r.best && r.lap >= 2 ? 'green' : '';
   const style = r.tyre ? TYRE_STYLE[r.tyre] : undefined;
   const tyre = style
-    ? `<span class="tyre" style="background:${style.colour};color:${style.ink}" title="${esc(r.tyre ?? '')}">${style.letter}</span>` +
-      (r.new ? '<span class="new">new</span>' : '')
+    ? `<span class="tyre ${style.cls}" title="${esc(r.tyre ?? '')}">${style.letter}</span>` +
+      (r.new ? '<span class="new-dot" title="Neumático nuevo" role="img" aria-label="Neumático nuevo"></span>' : '')
     : '<span class="muted">—</span>';
   const colour = r.colour ?? '#555';
   const pit = r.in_pit ? '<span class="badge pit">PIT</span>' : '';
@@ -116,12 +128,12 @@ function rowHtml(r: Row, fastest: number | null): string {
     <td class="drv" title="${esc(r.team)}"><span class="bar" style="background:${colour}"></span>${code}${pit}${out}</td>
     <td class="num">${fmtGap(r.gap)}</td>
     <td class="num">${fmtGap(r.int)}</td>
-    <td class="num">${fmtLap(r.last)}</td>
-    <td class="num ${bestClass}">${fmtLap(r.best)}</td>
+    <td class="num lap ${lastClass}">${fmtLap(r.last)}</td>
+    <td class="num best ${bestClass}">${fmtLap(r.best)}</td>
     <td class="tyre-cell">${tyre}</td>
-    <td class="num">${r.age ?? '—'}</td>
-    <td class="num">${r.stops}</td>
-    <td class="star"><button class="fav-btn${isFav ? ' on' : ''}" data-no="${r.no}" title="Favorito">★</button></td>
+    <td class="num age col-opt">${r.age ?? '—'}</td>
+    <td class="num col-opt">${r.stops}</td>
+    <td class="star"><button class="fav-btn${isFav ? ' on' : ''}" data-no="${r.no}" title="Favorito" aria-pressed="${isFav}" aria-label="Favorito ${code}">★</button></td>
   </tr>`;
 }
 
@@ -153,6 +165,7 @@ function renderReplay(s: Snapshot): void {
     return;
   }
   el.pause.textContent = r.paused ? 'Reanudar' : 'Pausa';
+  el.pause.classList.toggle('is-paused', r.paused);
   el.pause.disabled = !s.session || r.finished;
   el.speeds.querySelectorAll<HTMLButtonElement>('.speed').forEach((b) => {
     const current = r.speed !== null && speedLabel(r.speed) === b.dataset.speed;
@@ -160,7 +173,7 @@ function renderReplay(s: Snapshot): void {
   });
   if (r.error) {
     el.replay.textContent = '';
-    el.status.textContent = `Error en la reproducción: ${r.error}`;
+    setStatus(`Error en la reproducción: ${r.error}`, true);
     return;
   }
   if (DEMO) el.conn.textContent = `Demo · ${demoTitle}`;
@@ -175,10 +188,10 @@ let liveConn = 'idle';
 
 function renderLive(s: Snapshot): void {
   const r = s.replay;
-  el.status.textContent = '';
+  setStatus('');
   if (r.error) {
     el.replay.textContent = '';
-    el.status.textContent = `Error en el directo: ${r.error}`;
+    setStatus(`Error en el directo: ${r.error}`, true);
     return;
   }
   if (!liveRunning) {
@@ -198,6 +211,13 @@ function renderLive(s: Snapshot): void {
   }
 }
 
+/** Con una repetición cargada se ocultan los controles de elegir carrera (nunca en directo ni en demo). */
+let setupOpen = false;
+function updateCollapse(): void {
+  const collapsed = !DEMO && mode === 'replay' && !!lastSnapshot?.session && !setupOpen;
+  document.body.classList.toggle('setup-collapsed', collapsed);
+}
+
 function applyMode(): void {
   const live = mode === 'live';
   document.querySelectorAll('.replay-only').forEach((n) => n.toggleAttribute('hidden', live));
@@ -206,6 +226,7 @@ function applyMode(): void {
   el.liveGo.textContent = liveRunning ? 'Detener' : 'Conectar';
   el.liveGo.classList.toggle('primary', !liveRunning);
   el.liveRecord.disabled = liveRunning;
+  updateCollapse();
   if (lastSnapshot) renderReplay(lastSnapshot);
   else if (live) el.replay.textContent = liveRunning ? 'Directo · conectando…' : 'Directo · desconectado. Pulsa Conectar.';
   else el.replay.textContent = '';
@@ -231,7 +252,7 @@ async function setMode(next: 'replay' | 'live'): Promise<void> {
     if (liveRunning) return; // stop failed: stay in live, error already shown
   }
   mode = next;
-  el.status.textContent = '';
+  setStatus('');
   applyMode();
 }
 
@@ -242,7 +263,7 @@ async function stopLive(): Promise<void> {
     liveRunning = false;
     lastSnapshot = null;
   } catch (err) {
-    el.status.textContent = `No se pudo detener el directo: ${(err as Error).message}`;
+    setStatus(`No se pudo detener el directo: ${(err as Error).message}`, true);
   } finally {
     liveBusy = false;
   }
@@ -256,14 +277,14 @@ async function toggleLive(): Promise<void> {
     return;
   }
   liveBusy = true;
-  el.status.textContent = '';
+  setStatus('');
   el.replay.textContent = 'Directo · conectando…';
   try {
     await postJSON('/api/live/start', { record: el.liveRecord.checked });
     liveRunning = true;
     liveConn = 'idle';
   } catch (err) {
-    el.status.textContent = `No se pudo iniciar el directo: ${(err as Error).message}`;
+    setStatus(`No se pudo iniciar el directo: ${(err as Error).message}`, true);
   } finally {
     liveBusy = false;
   }
@@ -277,6 +298,7 @@ function render(s: Snapshot): void {
   renderRaceControl(s.race_control);
   updateAlerts(s.alerts ?? []);
   renderReplay(s);
+  updateCollapse();
 }
 
 function setConnected(ok: boolean): void {
@@ -285,6 +307,7 @@ function setConnected(ok: boolean): void {
     syncFavs();
   }
   if (DEMO) return;
+  document.querySelector('.topbar')?.classList.toggle('is-offline', !ok);
   el.conn.textContent = ok ? 'Conectado' : 'Sin conexión, reintentando…';
   el.conn.className = `pill ${ok ? 'pill-on' : 'pill-off'}`;
 }
@@ -302,20 +325,20 @@ async function loadRaces(): Promise<void> {
         return `<option value="${r.session_key}">${esc(label)}</option>`;
       })
       .join('');
-    el.status.textContent = races.length ? '' : `Sin carreras para ${year}`;
+    setStatus(races.length ? '' : `Sin carreras para ${year}`);
   } catch (err) {
-    el.status.textContent = `No se pudieron cargar las carreras: ${(err as Error).message}`;
+    setStatus(`No se pudieron cargar las carreras: ${(err as Error).message}`, true);
   }
 }
 
 // ------------------------------------------------------------------ actions
 async function withStatus(message: string, action: () => Promise<void>): Promise<void> {
-  el.status.textContent = message;
+  setStatus(message);
   try {
     await action();
-    el.status.textContent = '';
+    setStatus('');
   } catch (err) {
-    el.status.textContent = (err as Error).message;
+    setStatus((err as Error).message, true);
   }
 }
 
@@ -329,6 +352,10 @@ function wire(): void {
     el.liveGo.addEventListener('click', () => void toggleLive());
   }
   el.year.addEventListener('change', () => void loadRaces());
+  el.changeRace.addEventListener('click', () => {
+    setupOpen = true;
+    updateCollapse();
+  });
 
   el.start.addEventListener('click', () => {
     if (demo) {
@@ -340,10 +367,12 @@ function wire(): void {
     }
     const sessionKey = Number(el.race.value);
     if (!sessionKey) {
-      el.status.textContent = 'Elige una carrera';
+      setStatus('Elige una carrera', true);
       return;
     }
     const totalLaps = Number(el.laps.value);
+    el.start.disabled = true;
+    setupOpen = false; // al cargar la carrera nueva, los controles vuelven a colapsarse
     void withStatus('Cargando carrera (la primera vez descarga datos)…', () =>
       postJSON('/api/replay/start', {
         year: Number(el.year.value),
@@ -352,7 +381,9 @@ function wire(): void {
         speed: selectedSpeed,
         total_laps: totalLaps > 0 ? totalLaps : null,
       }),
-    );
+    ).finally(() => {
+      el.start.disabled = false;
+    });
   });
 
   el.pause.addEventListener('click', () => {
@@ -405,7 +436,7 @@ async function bootDemo(): Promise<void> {
   el.speeds.querySelector('[data-speed="max"]')?.setAttribute('hidden', '');
   el.start.textContent = 'Reiniciar';
   el.conn.textContent = 'Demo';
-  el.conn.className = 'pill pill-on';
+  el.conn.className = 'pill pill-demo';
   try {
     const list = await demo.list();
     if (list.length === 0) throw new Error('No hay demos disponibles');
@@ -413,7 +444,7 @@ async function bootDemo(): Promise<void> {
     demoTitle = await demo.load(list[0].slug);
     demo.setSpeed(demoSpeed());
   } catch (err) {
-    el.status.textContent = `No se pudo cargar la demo: ${(err as Error).message}`;
+    setStatus(`No se pudo cargar la demo: ${(err as Error).message}`, true);
   }
 }
 
