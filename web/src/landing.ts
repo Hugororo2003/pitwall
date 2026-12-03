@@ -9,6 +9,9 @@ import { initCards } from './landing/cards';
 import { initPipeline } from './landing/pipeline';
 import { initCopy } from './landing/copy';
 
+const version = document.getElementById('app-version');
+if (version) version.textContent = `v${__APP_VERSION__}`;
+
 const raceStart = runIntro();
 initProgress();
 initNavSpy();
