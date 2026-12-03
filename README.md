@@ -1,5 +1,7 @@
 # pitwall
 
+[![CI](https://github.com/Hugororo2003/pitwall/actions/workflows/ci.yml/badge.svg)](https://github.com/Hugororo2003/pitwall/actions/workflows/ci.yml) [![Última release](https://img.shields.io/github/v/release/Hugororo2003/pitwall)](https://github.com/Hugororo2003/pitwall/releases/latest) [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE) [![Demo](https://img.shields.io/badge/demo-abrir-E10600)](https://pitwall-f1-es.vercel.app)
+
 Tu ingeniero de carrera de F1, en tu PC: tiempos en directo y avisos de estrategia.
 
 - **Demo:** [pitwall-f1-es.vercel.app](https://pitwall-f1-es.vercel.app)
@@ -100,6 +102,8 @@ Ayuda de cada comando: `python -m backend.cli <comando> --help`.
 
 ## Cómo funciona
 
+**Stack:** FastAPI · Python · WebSocket · Vite · TypeScript · OpenF1
+
 El pipeline va de los datos brutos al panel:
 
 1. **Feed** (`backend/feed/`): lee la sesión (OpenF1 para carreras pasadas, cronometraje oficial de F1 en directo) y la convierte en eventos normalizados.
@@ -156,8 +160,14 @@ Proyecto personal no oficial, sin relación con la Formula 1, la FIA ni sus equi
 
 [MIT](LICENSE). Copyright (c) 2026 Hugo Rodríguez.
 
-Hecho por [Hugo Rodríguez](https://hugorodriguez.vercel.app/es).
+## Autor
+
+**Hugo Rodríguez**, desarrollador full-stack en Granada.
+
+- Portafolio: [hugorodriguez.vercel.app/es](https://hugorodriguez.vercel.app/es)
+- GitHub: [Hugororo2003](https://github.com/Hugororo2003)
+- LinkedIn: [hugo-rodriguez-rodriguez](https://www.linkedin.com/in/hugo-rodriguez-rodriguez)
 
 ## In English
 
-pitwall is a personal, local race engineer for Formula 1. It replays past sessions or follows the official live timing feed, rebuilds the race lap by lap, and raises strategy alerts such as pit windows, undercut threats and cheap stops. Everything runs on your own PC behind a small web panel at http://127.0.0.1:8000. It is an unofficial personal project, not affiliated with Formula 1 or the FIA, and is licensed under MIT.
+pitwall is a personal, local race engineer for Formula 1. It replays past sessions or follows the official live timing feed, rebuilds the race lap by lap, and raises strategy alerts such as pit windows, undercut threats and cheap stops. Everything runs on your own PC behind a small web panel at http://127.0.0.1:8000. It is an unofficial personal project, not affiliated with Formula 1 or the FIA, and is licensed under MIT. F1 and OpenF1 data are for personal, non-commercial use only.

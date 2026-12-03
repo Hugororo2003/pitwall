@@ -1,7 +1,15 @@
 {
   "name": "pitwall",
+  "description": "Ingeniero de carrera de F1 en tu PC: tiempos en directo y avisos de estrategia.",
+  "author": "Hugo Rodríguez (https://hugorodriguez.vercel.app/es)",
+  "homepage": "https://pitwall-f1-es.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hugororo2003/pitwall.git"
+  },
+  "license": "MIT",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.2",
   "type": "module",
   "scripts": {
     "predev": "npm run hero-data",

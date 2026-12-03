@@ -1,0 +1,38 @@
+name: Proponer una mejora
+description: Una idea nueva o un cambio que te gustaría ver en pitwall.
+title: "[Propuesta]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: ¿Qué problema o necesidad resuelve?
+      description: Qué te cuesta hoy o qué echas en falta.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: Cómo te imaginas la mejora.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+      description: Otras formas de resolverlo que hayas valorado, si las hay.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Zona de la aplicación
+      options:
+        - Panel (torre de tiempos, favoritos)
+        - Avisos de estrategia
+        - Modo directo
+        - Modo replay
+        - Consola (backend.cli)
+        - Instalación y lanzadores
+        - Otra
+    validations:
+      required: true

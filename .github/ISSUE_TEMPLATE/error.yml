@@ -1,0 +1,63 @@
+name: Informar de un error
+description: Algo no funciona como debería en el panel, la consola o los lanzadores.
+title: "[Error]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por informar. Cuanta más información des, más fácil será reproducirlo.
+  - type: textarea
+    id: que_paso
+    attributes:
+      label: ¿Qué pasó?
+      description: Describe el problema con tus palabras.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      description: Qué hiciste, en orden, desde que abriste pitwall.
+      placeholder: |
+        1. Abrí el panel en http://127.0.0.1:8000
+        2. Elegí 2024 · Canadá
+        3. Pulsé Iniciar
+    validations:
+      required: true
+  - type: textarea
+    id: esperabas
+    attributes:
+      label: ¿Qué esperabas que pasara?
+    validations:
+      required: true
+  - type: input
+    id: sistema
+    attributes:
+      label: Sistema operativo
+      placeholder: Windows 11, macOS 15, Ubuntu 24.04...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de pitwall
+      description: La que aparece en el nombre del zip (pitwall-<versión>.zip) o en web/package.json.
+      placeholder: 0.1.1
+    validations:
+      required: true
+  - type: dropdown
+    id: modo
+    attributes:
+      label: Modo en el que ocurrió
+      options:
+        - Directo
+        - Replay
+        - Demo (Vercel)
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Información adicional
+      description: Capturas, mensajes de la consola o de la terminal del lanzador, navegador usado...
