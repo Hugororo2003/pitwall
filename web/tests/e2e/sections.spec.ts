@@ -34,13 +34,23 @@ async function open(page: Page): Promise<void> {
 }
 
 async function scrollStory(page: Page, p: number): Promise<number> {
-  await page.evaluate((p) => {
-    const s = document.querySelector<HTMLElement>('#carrera')!;
-    const top = s.getBoundingClientRect().top + scrollY;
-    window.scrollTo(0, top + p * (s.offsetHeight - innerHeight));
-  }, p);
-  await page.waitForTimeout(600);
-  return Number(await page.locator('#carrera').getAttribute('data-lap'));
+  // La historia necesita hero.json cargado (clase .ready); y en máquinas lentas (CI) la altura de la
+  // sección puede cambiar mientras carga: se repite el scroll hasta que la vuelta deja de cambiar.
+  await page.locator('#carrera.ready').waitFor();
+  const read = async () => Number(await page.locator('#carrera').getAttribute('data-lap'));
+  let prev = -1;
+  let lap = -2;
+  for (let i = 0; i < 25 && lap !== prev; i++) {
+    prev = lap;
+    await page.evaluate((p) => {
+      const s = document.querySelector<HTMLElement>('#carrera')!;
+      const top = s.getBoundingClientRect().top + scrollY;
+      window.scrollTo(0, top + p * (s.offsetHeight - innerHeight));
+    }, p);
+    await page.waitForTimeout(300);
+    lap = await read();
+  }
+  return lap;
 }
 
 test.describe('Canadá 2024 en un scroll', () => {
