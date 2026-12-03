@@ -20,12 +20,20 @@
     </header>
 
     <section class="controls">
-      <label>Año <input id="year" type="number" min="2023" max="2100" value="2024" /></label>
-      <label>Carrera <select id="race"></select></label>
-      <label>Vueltas <input id="laps" type="number" min="1" max="100" placeholder="auto" /></label>
-      <button id="start" class="btn primary">Iniciar</button>
-      <button id="pause" class="btn" disabled>Pausa</button>
-      <div id="speeds" class="speeds">
+      <div id="mode" class="seg" hidden>
+        <button class="btn seg-btn active" data-mode="replay">Repetición</button>
+        <button class="btn seg-btn" data-mode="live">Directo</button>
+      </div>
+      <span id="live-controls" class="live-controls" hidden>
+        <label class="chk"><input id="live-record" type="checkbox" /> Grabar sesión</label>
+        <button id="live-go" class="btn primary">Conectar</button>
+      </span>
+      <label class="replay-only">Año <input id="year" type="number" min="2023" max="2100" value="2024" /></label>
+      <label class="replay-only">Carrera <select id="race"></select></label>
+      <label class="replay-only">Vueltas <input id="laps" type="number" min="1" max="100" placeholder="auto" /></label>
+      <button id="start" class="btn primary replay-only">Iniciar</button>
+      <button id="pause" class="btn replay-only" disabled>Pausa</button>
+      <div id="speeds" class="speeds replay-only">
         <button class="btn speed" data-speed="1x">1x</button>
         <button class="btn speed" data-speed="10x">10x</button>
         <button class="btn speed" data-speed="30x">30x</button>

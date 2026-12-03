@@ -26,6 +26,19 @@ export async function postJSON(path: string, body: unknown): Promise<void> {
   if (!r.ok) throw new Error(await errorText(r));
 }
 
+export interface LiveStatus {
+  live: boolean;
+  connection?: string;
+  messages?: number;
+  events?: number;
+}
+
+export async function getLiveStatus(): Promise<LiveStatus> {
+  const r = await fetch('/api/live/status');
+  if (!r.ok) throw new Error(await errorText(r));
+  return (await r.json()) as LiveStatus;
+}
+
 /** Opens /ws and calls onSnapshot for every message; reconnects with backoff (1 s .. 10 s). */
 export function connectSnapshots(
   onSnapshot: (s: Snapshot) => void,

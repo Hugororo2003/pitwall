@@ -233,3 +233,12 @@ main {
   select { min-width: 200px; }
 }
 [hidden] { display: none !important; }
+
+/* ---------- live mode ---------- */
+.seg { display: inline-flex; }
+.seg .seg-btn { border-radius: 0; }
+.seg .seg-btn:first-child { border-radius: 6px 0 0 6px; }
+.seg .seg-btn:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.seg .seg-btn.active { background: var(--accent); border-color: var(--accent); }
+.live-controls { display: inline-flex; align-items: center; gap: 10px; }
+.live-controls[hidden] { display: none !important; }

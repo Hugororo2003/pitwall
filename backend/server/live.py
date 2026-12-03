@@ -49,6 +49,7 @@ def start_live(manager: SessionManager, source) -> Run:
     run.engine = LiveEngine(source)
     run.live = True
     run.source = source
+    run.alerts.set_favourites(manager.favourites, manager.only_favourites)
     manager.run = run
     run.task = asyncio.create_task(manager._drive(run))
     manager._notify(urgent=True)
@@ -78,6 +79,9 @@ def register_live_routes(app: FastAPI, manager: SessionManager,
     @app.post("/api/live/stop")
     async def live_stop():
         manager._stop_run()
+        if manager.run is not None and getattr(manager.run, "live", False):
+            manager.run = None  # back to the empty panel, ready for a replay
+        manager._notify(urgent=True)
         return {"ok": True}
 
     @app.get("/api/live/recordings")

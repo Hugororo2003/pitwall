@@ -61,7 +61,7 @@ Requisitos: Python 3.11 o superior y Node.js 20 o superior (solo para compilar e
 1. Elige año y carrera.
 2. Elige la velocidad (1x, 10x, 30x o max) y pulsa **Iniciar**. La primera vez que se usa una carrera, se descarga y se guarda en caché.
 
-Durante una repetición puedes pausar, reanudar y cambiar la velocidad. Los favoritos (★) se guardan en el navegador. Para el modo directo, el servidor expone `POST /api/live/start`, que arranca la sesión en vivo y se sigue en el mismo panel.
+Durante una repetición puedes pausar, reanudar y cambiar la velocidad. Los favoritos (★) se guardan en el navegador. Para seguir una sesión en vivo, cambia a **Directo** y pulsa **Conectar** (marca «Grabar sesión» si quieres guardarla para repetirla después). Si no hay sesión en curso, el feed muestra la última sesión disputada.
 
 ### Consola
 

@@ -492,10 +492,11 @@ def rc_text_es(e: ev.RaceControlMessage) -> Optional[str]:
             return "El Safety Car entra a boxes esta vuelta."
         if "ENDING" in m:
             return "El Safety Car termina."
-    if "RED FLAG" in m or flag == "RED":
-        return "Bandera roja."
+    # Chequered first: "CHEQUERED FLAG" contains the substring "RED FLAG".
     if "CHEQUERED" in m or flag == "CHEQUERED":
         return "Bandera a cuadros."
+    if "RED FLAG" in m or flag == "RED":
+        return "Bandera roja."
     if "NORMAL GRIP" in m:
         return "Condiciones de agarre normales."
     if "RECOVERY VEHICLE" in m:

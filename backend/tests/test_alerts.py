@@ -280,6 +280,8 @@ def _rcm(cat, msg, flag=None):
     ("Drs", "DRS ENABLED", None, "DRS habilitado."),
     ("SafetyCar", "VIRTUAL SAFETY CAR ENDING", None, "El Virtual Safety Car termina."),
     ("Flag", "WAVED BLUE FLAG FOR CAR 1 (VER)", "BLUE", "Bandera azul para VER (1)."),
+    ("Flag", "CHEQUERED FLAG", "CHEQUERED", "Bandera a cuadros."),
+    ("Flag", "RED FLAG", "RED", "Bandera roja."),
 ])
 def test_rc_text_es(cat, msg, flag, expected):
     from backend.alerts.engine import rc_text_es

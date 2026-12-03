@@ -245,6 +245,9 @@ def test_server_live_start_with_recording(tmp_path, monkeypatch):
             time.sleep(0.05)
         assert len(snap["tower"]) == 22 and snap["session"]["total_laps"] == 57
         assert c.get("/api/live/status").json()["live"] is True
+        assert c.post("/api/live/stop").json() == {"ok": True}
+        assert c.get("/api/live/status").json() == {"live": False}
+        assert c.get("/api/state").json()["session"] is None
 
 
 # ------------------------------------------------------------------ lap time / lap count ordering

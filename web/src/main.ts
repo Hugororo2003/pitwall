@@ -1,5 +1,5 @@
 import './style.css';
-import { DEMO, DemoSource, connectSnapshots, getRaces, postJSON } from './api';
+import { DEMO, DemoSource, connectSnapshots, getLiveStatus, getRaces, postJSON } from './api';
 import { TYRE_STYLE, esc, fmtClock, fmtGap, fmtLap, fmtTemp, speedLabel } from './format';
 import { initAlerts, refreshAlerts, resetAnnouncements, updateAlerts } from './alerts';
 import type { RaceSession, Row, Snapshot } from './types';
@@ -18,6 +18,14 @@ let selectedSpeed = '10x';
 let lastSnapshot: Snapshot | null = null;
 let demo: DemoSource | null = null;
 let demoTitle = '';
+let mode: 'replay' | 'live' = 'replay'; // which tab the user picked
+let liveRunning = false; // server-side: a live source is feeding the panel
+let liveBusy = false; // start/stop request in flight
+
+const TRACK_ES: Record<string, string> = {
+  GREEN: 'Verde', YELLOW: 'Amarilla', DOUBLE_YELLOW: 'Doble amarilla', SC: 'Safety car', VSC: 'VSC', RED: 'Roja',
+  CLEAR: 'Verde', CHEQUERED: 'Cuadros', 'CHECKERED': 'Cuadros',
+};
 
 function loadFavs(): Set<string> {
   try {
@@ -57,15 +65,23 @@ const el = {
   status: $<HTMLElement>('status'),
   tower: $<HTMLElement>('tower'),
   rc: $<HTMLElement>('rc'),
+  mode: $<HTMLElement>('mode'),
+  liveControls: $<HTMLElement>('live-controls'),
+  liveRecord: $<HTMLInputElement>('live-record'),
+  liveGo: $<HTMLButtonElement>('live-go'),
 };
 
 // ------------------------------------------------------------------ rendering
 function renderHeader(s: Snapshot): void {
   const sess = s.session;
-  if (!sess) return;
+  if (!sess) {
+    el.gp.textContent = 'Sin carrera cargada';
+    el.lap.textContent = '';
+    return;
+  }
   el.gp.textContent = `${sess.name || sess.country} ${sess.year}`;
   el.lap.textContent = `Vuelta ${sess.lap}${sess.total_laps ? ` / ${sess.total_laps}` : ''}`;
-  el.track.textContent = sess.track_status;
+  el.track.textContent = TRACK_ES[sess.track_status.toUpperCase()] ?? sess.track_status;
   el.track.className = `pill pill-track track-${sess.track_status.toLowerCase()}`;
   const w = sess.weather;
   el.weather.textContent = `Aire ${fmtTemp(w.air_temp)} · Pista ${fmtTemp(w.track_temp)}`;
@@ -132,6 +148,10 @@ function renderRaceControl(msgs: Snapshot['race_control']): void {
 
 function renderReplay(s: Snapshot): void {
   const r = s.replay;
+  if (!DEMO && mode === 'live') {
+    renderLive(s);
+    return;
+  }
   el.pause.textContent = r.paused ? 'Reanudar' : 'Pausa';
   el.pause.disabled = !s.session || r.finished;
   el.speeds.querySelectorAll<HTMLButtonElement>('.speed').forEach((b) => {
@@ -148,6 +168,106 @@ function renderReplay(s: Snapshot): void {
   el.replay.textContent = s.session
     ? `${state} · ${speedLabel(r.speed)} · t+${fmtClock(r.offset_seconds)}`
     : '';
+}
+
+// ------------------------------------------------------------------ live mode
+let liveConn = 'idle';
+
+function renderLive(s: Snapshot): void {
+  const r = s.replay;
+  el.status.textContent = '';
+  if (r.error) {
+    el.replay.textContent = '';
+    el.status.textContent = `Error en el directo: ${r.error}`;
+    return;
+  }
+  if (!liveRunning) {
+    el.replay.textContent = 'Directo · desconectado. Pulsa Conectar.';
+    return;
+  }
+  if (r.finished) {
+    el.replay.textContent = 'Directo · conexión cerrada por el servidor de F1';
+  } else if (liveConn.startsWith('reconnecting')) {
+    el.replay.textContent = 'Directo · reconectando…';
+  } else if (s.session) {
+    el.replay.textContent = `Directo · ${s.session.name || s.session.country} ${s.session.year}`;
+  } else if (liveConn === 'connected') {
+    el.replay.textContent = 'Directo · conectado · Sin sesión en curso';
+  } else {
+    el.replay.textContent = 'Directo · conectando…';
+  }
+}
+
+function applyMode(): void {
+  const live = mode === 'live';
+  document.querySelectorAll('.replay-only').forEach((n) => n.toggleAttribute('hidden', live));
+  el.liveControls.toggleAttribute('hidden', !live);
+  el.mode.querySelectorAll<HTMLButtonElement>('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+  el.liveGo.textContent = liveRunning ? 'Detener' : 'Conectar';
+  el.liveGo.classList.toggle('primary', !liveRunning);
+  el.liveRecord.disabled = liveRunning;
+  if (lastSnapshot) renderReplay(lastSnapshot);
+  else if (live) el.replay.textContent = liveRunning ? 'Directo · conectando…' : 'Directo · desconectado. Pulsa Conectar.';
+  else el.replay.textContent = '';
+}
+
+async function pollLive(): Promise<void> {
+  try {
+    const st = await getLiveStatus();
+    const changed = st.live !== liveRunning;
+    liveRunning = st.live;
+    liveConn = st.connection ?? 'idle';
+    if (changed && liveRunning && !liveBusy) mode = 'live'; // live already running server-side
+    if (changed || mode === 'live') applyMode();
+  } catch {
+    /* the connection pill already shows a server problem */
+  }
+}
+
+async function setMode(next: 'replay' | 'live'): Promise<void> {
+  if (next === mode) return;
+  if (next === 'replay' && liveRunning) {
+    await stopLive();
+    if (liveRunning) return; // stop failed: stay in live, error already shown
+  }
+  mode = next;
+  el.status.textContent = '';
+  applyMode();
+}
+
+async function stopLive(): Promise<void> {
+  liveBusy = true;
+  try {
+    await postJSON('/api/live/stop', {});
+    liveRunning = false;
+    lastSnapshot = null;
+  } catch (err) {
+    el.status.textContent = `No se pudo detener el directo: ${(err as Error).message}`;
+  } finally {
+    liveBusy = false;
+  }
+}
+
+async function toggleLive(): Promise<void> {
+  if (liveBusy) return;
+  if (liveRunning) {
+    await stopLive();
+    applyMode();
+    return;
+  }
+  liveBusy = true;
+  el.status.textContent = '';
+  el.replay.textContent = 'Directo · conectando…';
+  try {
+    await postJSON('/api/live/start', { record: el.liveRecord.checked });
+    liveRunning = true;
+    liveConn = 'idle';
+  } catch (err) {
+    el.status.textContent = `No se pudo iniciar el directo: ${(err as Error).message}`;
+  } finally {
+    liveBusy = false;
+  }
+  applyMode();
 }
 
 function render(s: Snapshot): void {
@@ -200,6 +320,14 @@ async function withStatus(message: string, action: () => Promise<void>): Promise
 }
 
 function wire(): void {
+  if (!DEMO) {
+    el.mode.removeAttribute('hidden');
+    el.mode.addEventListener('click', (ev) => {
+      const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('.seg-btn');
+      if (btn?.dataset.mode) void setMode(btn.dataset.mode as 'replay' | 'live');
+    });
+    el.liveGo.addEventListener('click', () => void toggleLive());
+  }
   el.year.addEventListener('change', () => void loadRaces());
 
   el.start.addEventListener('click', () => {
@@ -297,4 +425,6 @@ if (DEMO) {
 } else {
   void loadRaces();
   connectSnapshots(render, setConnected);
+  void pollLive();
+  window.setInterval(() => void pollLive(), 2000);
 }
