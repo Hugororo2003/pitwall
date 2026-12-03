@@ -1,0 +1,95 @@
+"""OpenF1 REST client with throttling and on-disk caching (data/cache/openf1/)."""
+from __future__ import annotations
+
+import json
+import time
+from collections import deque
+from pathlib import Path
+from typing import Optional
+
+import httpx
+
+BASE_URL = "https://api.openf1.org/v1"
+DEFAULT_CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "cache"
+
+ENDPOINTS = ("drivers", "laps", "stints", "pit", "position", "intervals", "race_control", "weather")
+# Bulky fields we never use; dropped before caching.
+_DROP = {"laps": ("segments_sector_1", "segments_sector_2", "segments_sector_3")}
+
+
+class Throttle:
+    """Sliding window: at most `per_second` req/s and `per_minute` req/min."""
+
+    def __init__(self, per_second: float = 2.5, per_minute: int = 25) -> None:
+        self.min_gap = 1.0 / per_second
+        self.per_minute = per_minute
+        self._times: deque = deque()
+
+    def wait(self) -> None:
+        now = time.monotonic()
+        while self._times and now - self._times[0] > 60:
+            self._times.popleft()
+        delay = 0.0
+        if self._times:
+            delay = max(delay, self.min_gap - (now - self._times[-1]))
+        if len(self._times) >= self.per_minute:
+            delay = max(delay, 60 - (now - self._times[0]) + 0.1)
+        if delay > 0:
+            time.sleep(delay)
+        self._times.append(time.monotonic())
+
+
+class OpenF1Client:
+    def __init__(self, cache_dir: Optional[Path] = None, throttle: Optional[Throttle] = None) -> None:
+        self.cache_dir = Path(cache_dir) if cache_dir else DEFAULT_CACHE_DIR
+        self.throttle = throttle or Throttle()
+        self._http = httpx.Client(timeout=60, headers={"User-Agent": "personal-f1-engineer/0.1"})
+
+    def _get(self, endpoint: str, params: dict) -> list:
+        for attempt in range(5):
+            self.throttle.wait()
+            r = self._http.get(f"{BASE_URL}/{endpoint}", params=params)
+            if r.status_code == 429:
+                time.sleep(5 * (attempt + 1))
+                continue
+            r.raise_for_status()
+            return r.json()
+        raise RuntimeError(f"OpenF1 rate limited too long on {endpoint}")
+
+    def find_session(self, year: int, session_name: str = "Race", country: Optional[str] = None,
+                     meeting: Optional[str] = None) -> dict:
+        """Look up a session by year + session name + (country or meeting/location substring)."""
+        key = f"sessions_{year}_{session_name}.json".replace(" ", "_")
+        path = self.cache_dir / "openf1" / key
+        if path.exists():
+            sessions = json.loads(path.read_text(encoding="utf-8"))
+        else:
+            sessions = self._get("sessions", {"year": year, "session_name": session_name})
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(sessions), encoding="utf-8")
+        needle = (country or meeting or "").lower()
+        hits = [s for s in sessions if not s.get("is_cancelled") and (
+            not needle or needle in (s.get("country_name") or "").lower()
+            or needle in (s.get("location") or "").lower()
+            or needle in (s.get("circuit_short_name") or "").lower())]
+        if not hits:
+            raise LookupError(f"No {year} {session_name} session matching {needle!r}")
+        return hits[0]
+
+    def fetch_session(self, session_key: int) -> dict:
+        """All endpoints for a session, downloaded once and cached per endpoint."""
+        out: dict = {}
+        d = self.cache_dir / "openf1" / str(session_key)
+        d.mkdir(parents=True, exist_ok=True)
+        for ep in ENDPOINTS:
+            f = d / f"{ep}.json"
+            if f.exists():
+                out[ep] = json.loads(f.read_text(encoding="utf-8"))
+                continue
+            rows = self._get(ep, {"session_key": session_key})
+            for k in _DROP.get(ep, ()):
+                for r in rows:
+                    r.pop(k, None)
+            f.write_text(json.dumps(rows), encoding="utf-8")
+            out[ep] = rows
+        return out
