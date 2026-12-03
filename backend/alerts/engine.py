@@ -416,6 +416,12 @@ def rc_alert(e: ev.RaceControlMessage) -> Optional[Tuple[str, str, tuple]]:
     flag = (e.flag or "").upper()
     sector = re.search(r"SECTOR (\d+)", m)
     sec = f" en el sector {sector.group(1)}" if sector else ""
+    es = rc_text_es(e)
+    shown = es.rstrip(".") if es else tidy(e.message)
+    for lead in ("Sanción: ", "Investigación abierta: ", "Incidente anotado por los comisarios: ",
+                 "Comisarios: sin más investigación. ", "Bandera blanquinegra: "):
+        if shown.startswith(lead):  # the alert prefix already says it
+            shown = shown[len(lead):]
     if e.category == "Flag":
         if flag == "RED":
             return "alta", "Bandera roja: carrera detenida.", ("red", e.ts)
@@ -424,9 +430,9 @@ def rc_alert(e: ev.RaceControlMessage) -> Optional[Tuple[str, str, tuple]]:
             return ("media" if flag == "DOUBLE YELLOW" else "baja",
                     f"Bandera {kind}{sec or ' en pista'}.", ("yellow", flag, sector.group(1) if sector else ""))
         if flag == "BLACK AND WHITE":
-            return "media", f"Bandera blanquinegra (aviso de conducta): {tidy(e.message)}.", ("bw", e.ts)
+            return "media", (es if es else f"Bandera blanquinegra (aviso de conducta): {shown}."), ("bw", e.ts)
         if flag == "BLACK":
-            return "alta", f"Bandera negra: {tidy(e.message)}.", ("black", e.ts)
+            return "alta", f"Bandera negra: {shown}.", ("black", e.ts)
         if flag == "CHEQUERED":
             return "baja", "Bandera a cuadros: fin de la carrera.", ("chequered",)
         return None
@@ -437,23 +443,57 @@ def rc_alert(e: ev.RaceControlMessage) -> Optional[Tuple[str, str, tuple]]:
             return "media", "El Safety Car entra a boxes esta vuelta: reinicio inminente.", ("sc_in", e.ts)
         if "ENDING" in m:
             return "media", "El VSC termina: prepárate para reanudar el ritmo.", ("vsc_end", e.ts)
-        return "baja", f"Safety Car: {tidy(e.message)}.", ("sc", e.message, e.ts)
+        return "baja", f"Safety Car: {shown}.", ("sc", e.message, e.ts)
     if "TRACK LIMITS" in m and "DELETED" in m:
         return None
     if "NO FURTHER" in m or "NO INVESTIGATION" in m:
-        return "baja", f"Comisarios: sin más investigación. {tidy(e.message.replace('FIA STEWARDS: ', ''))}.", ("nfi", e.message, e.ts)
+        return "baja", f"Comisarios: sin más investigación. {shown}.", ("nfi", e.message, e.ts)
     if "PENALTY" in m:
-        return "alta", f"Sanción: {tidy(e.message)}.", ("pen", e.message, e.ts)
+        return "alta", f"Sanción: {shown}.", ("pen", e.message, e.ts)
     if "INVESTIGATION" in m or "INVESTIGATED" in m:
-        return "media", f"Investigación abierta: {tidy(e.message)}.", ("inv", e.message, e.ts)
+        return "media", f"Investigación abierta: {shown}.", ("inv", e.message, e.ts)
     if "NOTED" in m:
-        return "baja", f"Incidente anotado por los comisarios: {tidy(e.message)}.", ("noted", e.message, e.ts)
+        return "baja", f"Incidente anotado por los comisarios: {shown}.", ("noted", e.message, e.ts)
     if e.category == "CarEvent":
         if "STOPPED" in m:
-            return "media", f"Coche parado: {tidy(e.message)}.", ("stopped", e.message, e.ts)
+            return "media", f"Coche parado: {shown}.", ("stopped", e.message, e.ts)
         if "SPUN" in m:
-            return "baja", f"Trompo: {tidy(e.message)}.", ("spun", e.message, e.ts)
+            return "baja", f"Trompo: {shown}.", ("spun", e.message, e.ts)
     return None
+
+
+_REASONS_ES = (
+    ("CAUSING A COLLISION", "causar una colisión"),
+    ("LEAVING THE TRACK AND GAINING AN ADVANTAGE", "salirse de pista y ganar ventaja"),
+    ("REJOINING UNSAFELY", "reincorporación peligrosa"),
+    ("UNSAFE RELEASE", "salida de boxes peligrosa"),
+    ("UNSAFE CONDITION", "coche en condición insegura"),
+    ("FALSE START", "salida en falso"),
+    ("INCORRECT STARTING LOCATION", "posición de salida incorrecta"),
+    ("WEAVING ON STRAIGHT", "zigzagueo en recta"),
+    ("TRACK LIMITS", "límites de pista"),
+    ("SPEEDING IN THE PIT LANE", "exceso de velocidad en el pit lane"),
+    ("FAILING TO FOLLOW RACE DIRECTOR", "no seguir las instrucciones del director de carrera"),
+    ("IMPEDING", "obstruir a otro piloto"),
+    ("DRIVING UNNECESSARILY SLOWLY", "conducir innecesariamente lento"),
+)
+
+
+def _cars_es(m: str) -> str:
+    cars = [f"{code} ({num})" for num, code in re.findall(r"(\d{1,2}) \(([A-Z]{3})\)", m)]
+    return cars[0] if len(cars) == 1 else (", ".join(cars[:-1]) + " y " + cars[-1] if cars else "")
+
+
+def _incident_es(m: str) -> str:
+    """Spanish description of an 'INCIDENT INVOLVING CAR(S) ...' steward message (no verdict)."""
+    where = re.search(r"TURN (\d+)", m)
+    cars = _cars_es(re.sub(r"^.*?INVOLVING", "", m))
+    reason = next((es for en, es in _REASONS_ES if en in m), "")
+    out = "Incidente" + (f" en la curva {where.group(1)}" if where else "")
+    if "PIT LANE INCIDENT" in m:
+        out = "Incidente en el pit lane"
+    out += f" con {cars}" if cars else ""
+    return out + (f" ({reason})" if reason else "")
 
 
 def rc_text_es(e: ev.RaceControlMessage) -> Optional[str]:
@@ -506,16 +546,68 @@ def rc_text_es(e: ev.RaceControlMessage) -> Optional[str]:
         return f"Bandera blanquinegra{(' para ' + who) if who else ''}: aviso por límites de pista." if "TRACK LIMITS" in m else f"Bandera blanquinegra{(' para ' + who) if who else ''}."
     if "TRACK LIMITS" in m and "DELETED" in m:
         return f"Vuelta anulada por exceder los límites de pista{(' para ' + who) if who else ''}."
+    if "TRACK LIMITS" in m:
+        turn = re.search(r"TURN (\d+)", m)
+        return f"Aviso por límites de pista{(' para ' + who) if who else ''}{(' en la curva ' + turn.group(1)) if turn else ''}."
+    if "DELETED" in m:
+        return f"Tiempo anulado{(' para ' + who) if who else ''}."
     if "BLUE FLAG" in m or flag == "BLUE":
         return f"Bandera azul{(' para ' + who) if who else ''}."
+    if "PIT ENTRY" in m and ("CLOSED" in m or "RED" in m):
+        return "Entrada a boxes cerrada."
+    if "PIT ENTRY" in m and ("OPEN" in m or "GREEN" in m):
+        return "Entrada a boxes abierta."
+    if "PIT LANE" in m and "ACCESS" in m:
+        return "Todos los pases autorizados pueden acceder al pit lane."
+    if "WET TRACK" in m:
+        return f"Pista mojada{sec}."
+    if "DRY TRACK" in m or m.startswith("TRACK DRY"):
+        return f"Pista seca{sec}."
+    if "TRACK SURFACE" in m:
+        return f"Estado de la pista modificado{sec}."
+    if "RISK OF RAIN" in m:
+        pct = re.search(r"(\d+)\s*%", m)
+        return f"Riesgo de lluvia{(': ' + pct.group(1) + ' %') if pct else ''}."
+    if m.startswith("OVERTAKE ENABLED"):
+        return "Modo adelantamiento habilitado."
+    if m.startswith("OVERTAKE DISABLED"):
+        return "Modo adelantamiento deshabilitado."
+    if m == "RACE START" or m.startswith("RACE START"):
+        return "Salida de la carrera."
+    if "MEDICAL CAR" in m:
+        return "Coche médico en pista."
+    if "MARSHALS ON TRACK" in m:
+        turn = re.search(r"TURN (\d+)", m)
+        return f"Comisarios en pista{(' en la curva ' + turn.group(1)) if turn else ''}."
+    if "OVERTAKE THE SAFETY CAR" in m:
+        return "Los coches doblados pueden adelantar al Safety Car."
+    if "PENALTY" in m:
+        secs = re.search(r"(\d+) SECOND", m)
+        if "SERVED" in m:
+            return f"Sanción cumplida{(' por ' + who) if who else ''}."
+        kind = ("de drive-through" if "DRIVE THROUGH" in m else "de stop-and-go" if "STOP/GO" in m or "STOP AND GO" in m
+                else f"de {secs.group(1)} segundos" if secs else "")
+        if kind:
+            return f"Sanción {kind}{(' para ' + who) if who else ''}."
+        return f"Sanción: {tidy(e.message)}."
+    if "INCIDENT" in m and ("NO FURTHER" in m or "NO INVESTIGATION" in m):
+        return f"Comisarios: sin más investigación. {_incident_es(m)}."
     if "NO FURTHER" in m or "NO INVESTIGATION" in m:
         return "Comisarios: sin más investigación."
-    if "PENALTY" in m:
-        return f"Sanción: {tidy(e.message)}."
+    if "INCIDENT" in m and "AFTER THE RACE" in m:
+        return f"Comisarios: se investigará tras la carrera. {_incident_es(m)}."
+    if "INCIDENT" in m and ("UNDER INVESTIGATION" in m or "INVESTIGATED" in m):
+        return f"Investigación abierta: {_incident_es(m)}."
+    if "INCIDENT" in m and "NOTED" in m:
+        return f"Incidente anotado por los comisarios: {_incident_es(m)}."
     if "INVESTIGATION" in m or "INVESTIGATED" in m:
         return f"Investigación abierta: {tidy(e.message)}."
     if "NOTED" in m:
         return f"Incidente anotado por los comisarios: {tidy(e.message)}."
+    if m.startswith("DOUBLE YELLOW"):
+        return f"Bandera doble amarilla{sec or ' en pista'}."
+    if m.startswith("YELLOW"):
+        return f"Bandera amarilla{sec or ' en pista'}."
     if flag in ("YELLOW", "DOUBLE YELLOW"):
         return f"Bandera {'doble amarilla' if flag == 'DOUBLE YELLOW' else 'amarilla'}{sec or ' en pista'}."
     return None

@@ -34,3 +34,14 @@ def test_export_matches_live_snapshot(events):
     live = jsonable(build_snapshot(run))
     live["replay"]["speed"] = None
     assert expand_frame(doc, len(doc["frames"]) - 1) == live
+
+
+def test_snapshot_marks_finished_replay():
+    from backend.server.session import Run, build_snapshot
+    run = Run([], 1.0)
+    run.meeting = "Monaco"
+    live = build_snapshot(run)["session"]
+    assert live["finished"] is False and live["name"] == "Monaco"
+    run.finished = True
+    done = build_snapshot(run)["session"]
+    assert done["finished"] is True and done["name"] == "Monaco · finalizada"

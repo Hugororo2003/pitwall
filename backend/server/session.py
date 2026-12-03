@@ -131,7 +131,8 @@ def build_snapshot(run: Optional[Run]) -> dict:
     rc = [rc_dict(e) for e in st.race_control[-RC_TAIL:]]
     return {
         "session": {
-            "name": run.meeting or st.circuit, "country": st.country, "year": st.year,
+            "name": ((run.meeting or st.circuit) or "") + (" · finalizada" if run.finished else "") or None,
+            "finished": run.finished, "country": st.country, "year": st.year,
             "lap": st.lap_count, "total_laps": st.total_laps, "track_status": st.track_status,
             "weather": st.weather,
         },

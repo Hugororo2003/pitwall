@@ -291,3 +291,50 @@ def test_rc_text_es(cat, msg, flag, expected):
 def test_rc_text_es_unknown_is_none():
     from backend.alerts.engine import rc_text_es
     assert rc_text_es(_rcm("Other", "SOMETHING UNHEARD OF")) is None
+
+
+@pytest.mark.parametrize("cat,msg,flag,expected", [
+    ("Other", "CAR 44 (HAM) TRACK LIMITS AT TURN 4 LAP 12", None, "Aviso por límites de pista para HAM (44) en la curva 4."),
+    ("Flag", "BLACK AND WHITE FLAG FOR CAR 44 (HAM) - TRACK LIMITS", "BLACK AND WHITE",
+     "Bandera blanquinegra para HAM (44): aviso por límites de pista."),
+    ("Other", "CAR 4 (NOR) LAP DELETED - TRACK LIMITS AT TURN 15 LAP 3 10:12:11 (NOR)", None,
+     "Vuelta anulada por exceder los límites de pista para NOR (4)."),
+    ("Other", "CAR 4 (NOR) TIME 1:37.787 DELETED", None, "Tiempo anulado para NOR (4)."),
+    ("Other", "PIT ENTRY CLOSED", None, "Entrada a boxes cerrada."),
+    ("Other", "PIT ENTRY OPEN", None, "Entrada a boxes abierta."),
+    ("Other", "PIT EXIT CLOSED", None, "Salida de boxes cerrada."),
+    ("Other", "WET TRACK IN TRACK SECTOR 3", None, "Pista mojada en el sector 3."),
+    ("Other", "RISK OF RAIN FOR THE RACE IS 40%", None, "Riesgo de lluvia: 40 %."),
+    ("Other", "OVERTAKE ENABLED", None, "Modo adelantamiento habilitado."),
+    ("Other", "MARSHALS ON TRACK AT TURN 7", None, "Comisarios en pista en la curva 7."),
+    ("Other", "RACE START", None, "Salida de la carrera."),
+    ("Other", "MEDICAL CAR ON TRACK", None, "Coche médico en pista."),
+    ("Other", "RECOVERY VEHICLE ON TRACK AT TURN 3", None, "Vehículo de recuperación en pista en la curva 3."),
+    ("Other", "YELLOW IN TRACK SECTOR 5", None, "Bandera amarilla en el sector 5."),
+    ("Other", "DOUBLE YELLOW IN TRACK SECTOR 5", None, "Bandera doble amarilla en el sector 5."),
+    ("Other", "5 SECOND TIME PENALTY FOR CAR 4 (NOR)", None, "Sanción de 5 segundos para NOR (4)."),
+    ("Other", "DRIVE THROUGH PENALTY FOR CAR 4 (NOR)", None, "Sanción de drive-through para NOR (4)."),
+    ("Other", "TURN 1 INCIDENT INVOLVING CARS 1 (VER) AND 44 (HAM) NOTED - CAUSING A COLLISION", None,
+     "Incidente anotado por los comisarios: Incidente en la curva 1 con VER (1) y HAM (44) (causar una colisión)."),
+    ("Other", "FIA STEWARDS: INCIDENT INVOLVING CAR 1 (VER) UNDER INVESTIGATION - UNSAFE RELEASE (10:01:02)", None,
+     "Investigación abierta: Incidente con VER (1) (salida de boxes peligrosa)."),
+    ("Other", "FIA STEWARDS: TURN 4 INCIDENT INVOLVING CARS 1 (VER) AND 44 (HAM) REVIEWED NO FURTHER INVESTIGATION", None,
+     "Comisarios: sin más investigación. Incidente en la curva 4 con VER (1) y HAM (44)."),
+    ("Other", "FIA STEWARDS: INCIDENT INVOLVING CAR 1 (VER) WILL BE INVESTIGATED AFTER THE RACE - UNSAFE RELEASE", None,
+     "Comisarios: se investigará tras la carrera. Incidente con VER (1) (salida de boxes peligrosa)."),
+    ("Other", "ALL PASS HOLDERS MAY ACCESS THE PIT LANE", None, "Todos los pases autorizados pueden acceder al pit lane."),
+    ("SafetyCar", "SAFETY CAR IN THIS LAP", None, "El Safety Car entra a boxes esta vuelta."),
+    ("SafetyCar", "VSC ENDING", None, "El Virtual Safety Car termina."),
+])
+def test_rc_text_es_more_patterns(cat, msg, flag, expected):
+    from backend.alerts.engine import rc_text_es
+    assert rc_text_es(_rcm(cat, msg, flag)) == expected
+
+
+def test_rc_alert_uses_spanish_text():
+    r = rc_alert(_rcm("Flag", "BLACK AND WHITE FLAG FOR CAR 44 (HAM) - TRACK LIMITS", "BLACK AND WHITE"))
+    assert r[1] == "Bandera blanquinegra para HAM (44): aviso por límites de pista."
+    r = rc_alert(_rcm("Other", "TURN 1 INCIDENT INVOLVING CARS 1 (VER) AND 44 (HAM) NOTED - CAUSING A COLLISION"))
+    assert "INVOLVING" not in r[1].upper() and "VER (1)" in r[1]
+    r = rc_alert(_rcm("Other", "SOMETHING PENALTY UNHEARD"))
+    assert r[1] == "Sanción: Something penalty unheard."   # falls back to the English text
