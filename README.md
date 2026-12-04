@@ -6,6 +6,7 @@ Tu ingeniero de carrera de F1, en tu PC: tiempos en directo y avisos de estrateg
 
 - **Demo:** [pitwall-f1-es.vercel.app](https://pitwall-f1-es.vercel.app)
 - **Descargar:** [última release](https://github.com/Hugororo2003/pitwall/releases/latest)
+- **Vídeo:** [pitwall en 54 segundos](https://pitwall-f1-es.vercel.app/#video)
 
 ![Panel de pitwall](docs/panel.png)
 
@@ -160,6 +161,10 @@ CI y releases (GitHub Actions):
 ## Aviso legal
 
 Proyecto personal no oficial, sin relación con la Formula 1, la FIA ni sus equipos. Datos de OpenF1 y del cronometraje público de F1, solo para uso personal y no comercial. F1 y Formula 1 son marcas de Formula One Licensing B.V.
+
+## Créditos
+
+El vídeo de presentación usa la música «Misuse», de Kevin MacLeod ([incompetech.com](https://incompetech.com)), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Se usa un fragmento editado. Los efectos de sonido son de [Pixabay](https://pixabay.com) ([licencia de contenido de Pixabay](https://pixabay.com/service/license-summary/)).
 
 ## Licencia
 

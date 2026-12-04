@@ -38,6 +38,8 @@ jobs:
           rm -rf "$DEST/backend/tests"
           find "$DEST" -type d -name __pycache__ -prune -exec rm -rf {} +
           cp -r web/dist "$DEST/web/dist"
+          # El vídeo de presentación solo es para la web; el panel local lo enlaza desde Vercel
+          rm -rf "$DEST/web/dist/media"
           cp requirements.txt iniciar.bat iniciar.sh LICENSE README.md "$DEST/"
           chmod +x "$DEST/iniciar.sh"
           printf '[InternetShortcut]\r\nURL=https://pitwall-f1-es.vercel.app/instalar.html\r\n' > "$DEST/Guia de instalacion.url"

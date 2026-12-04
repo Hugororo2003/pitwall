@@ -422,6 +422,10 @@ html.js .story-stage > .wrap { width: min(1080px, 100% - 40px); }
 .frame iframe { display: block; width: 100%; height: min(720px, 80vh); min-height: 480px; border: 0; background: var(--bg); }
 #demo .small { margin: 16px 0 0; }
 
+/* vídeo de presentación */
+.promo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid #2f3742; border-radius: 14px; background: #0a0c0f; box-shadow: 0 34px 90px rgba(0, 0, 0, 0.6); }
+.video-credits { margin: 16px 0 0; }
+
 /* úsalo */
 .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: n; }
 .steps li { counter-increment: n; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--panel), #12161b); border: 1px solid var(--line); border-radius: 14px; padding: 24px; min-width: 0; }

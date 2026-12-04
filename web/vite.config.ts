@@ -5,7 +5,17 @@ import { defineConfig } from 'vite';
 const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as { version: string };
 
 // Dev server on :5173; the Python backend (python -m backend.server) listens on 127.0.0.1:8000.
+// En el build real el zip no lleva /media (pesa ~7 MB y solo sirve a la web): el vídeo apunta a la web pública.
+const WEB = 'https://pitwall-f1-es.vercel.app';
+
 export default defineConfig(({ mode }) => ({
+  plugins: [
+    {
+      name: 'promo-video-absoluto',
+      apply: 'build', // en `npm run dev` se sirve el vídeo local de public/media
+      transformIndexHtml: (html: string) => (mode === 'demo' ? html : html.replaceAll('"/media/', `"${WEB}/media/`)),
+    },
+  ],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   server: {
     port: 5173,

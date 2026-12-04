@@ -235,3 +235,49 @@ test('contenido: ejemplos de avisos en español y cifras sin etiquetas engañosa
   const stat = page.locator('#cifras [data-stat="positionsGained"]').locator('xpath=ancestor::*[self::li or self::div][1]');
   await expect(stat).not.toContainText(/adelantamiento/i);
 });
+
+test('vídeo de presentación: sección antes de #demo, sin autoplay y con créditos', async ({ page }) => {
+  await open(page);
+  const order = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll('main > section')].map((s) => s.id);
+    return [ids.indexOf('video'), ids.indexOf('demo')];
+  });
+  expect(order[0]).toBeGreaterThanOrEqual(0);
+  expect(order[0]).toBe(order[1] - 1);
+  const v = page.locator('#video video');
+  await expect(v).toHaveAttribute('controls', '');
+  await expect(v).toHaveAttribute('preload', 'none');
+  await expect(v).toHaveAttribute('poster', '/media/pitwall-promo-poster.jpg');
+  await expect(v).toHaveAttribute('aria-label', /pitwall/);
+  expect(await v.getAttribute('autoplay')).toBeNull();
+  await expect(v.locator('source')).toHaveAttribute('src', '/media/pitwall-promo.mp4');
+  await expect(v.locator('source')).toHaveAttribute('type', 'video/mp4');
+  await expect(page.locator('#video .video-credits')).toContainText('Música:');
+  await expect(page.locator('#video h2')).toContainText('54 segundos');
+  expect(await v.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+});
+
+test('vídeo de presentación: el MP4 y la portada se sirven de verdad y los créditos cumplen CC BY', async ({ page, request }) => {
+  await open(page);
+  const mp4 = await request.get('/media/pitwall-promo.mp4');
+  expect(mp4.status()).toBe(200);
+  expect(mp4.headers()['content-type']).toContain('video/mp4');
+  const bytes = (await mp4.body()).length;
+  expect(bytes).toBeGreaterThan(2_000_000); // no es un placeholder
+  expect(bytes).toBeLessThan(10_000_000); // cabe en el límite de GitHub y no lastra la web
+  const poster = await page.evaluate(
+    () =>
+      new Promise<[number, number]>((ok, ko) => {
+        const img = new Image();
+        img.onload = () => ok([img.naturalWidth, img.naturalHeight]);
+        img.onerror = () => ko(new Error('la portada no carga'));
+        img.src = (document.querySelector('#video video') as HTMLVideoElement).poster;
+      }),
+  );
+  expect(poster).toEqual([1280, 720]);
+  const credits = page.locator('#video .video-credits');
+  await expect(credits).toContainText('Misuse');
+  await expect(credits).toContainText('Kevin MacLeod');
+  await expect(credits.locator('a[href*="creativecommons.org/licenses/by/4.0"]')).toHaveCount(1);
+  await expect(credits).not.toContainText('CREDITO_MUSICA');
+});
