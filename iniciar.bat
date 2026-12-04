@@ -10,6 +10,22 @@ echo.
 echo === pitwall ===
 echo.
 
+rem --- 00. Comprobar que no se ejecuta desde dentro del zip ---
+rem Al abrirlo desde el zip, Windows lo copia a una carpeta temporal "...\algo.zip\..."
+rem que se borra sola: o falta backend\, o la ruta contiene ".zip\".
+set "HERE=%~dp0"
+if /i not "%HERE:.zip\=%"=="%HERE%" goto :from_zip
+if exist "%~dp0backend\" goto :backend_ok
+:from_zip
+echo Parece que has abierto iniciar.bat desde dentro del zip, o falta la carpeta "backend".
+echo Primero extrae el zip: clic derecho sobre el archivo .zip ^> "Extraer todo" ^> "Extraer".
+echo Luego abre la carpeta extraida y haz doble clic en iniciar.bat.
+echo Guia paso a paso: https://pitwall-f1-es.vercel.app/instalar.html
+echo.
+pause
+exit /b 1
+
+:backend_ok
 rem --- 0. Si pitwall ya esta funcionando, solo abrimos el navegador ---
 call :probe
 if not errorlevel 1 goto :already_running
@@ -50,6 +66,7 @@ echo.
 echo Instala Python 3.11 o superior desde https://www.python.org/downloads/
 echo Durante la instalacion marca la casilla "Add python.exe to PATH".
 echo Despues vuelve a hacer doble clic en iniciar.bat.
+echo Guia paso a paso: https://pitwall-f1-es.vercel.app/instalar.html
 echo.
 pause
 exit /b 1
@@ -135,6 +152,7 @@ exit /b 0
 echo El puerto 8000 esta ocupado por otro programa, asi que pitwall no puede arrancar.
 echo Cierra ese programa (o reinicia el equipo) y vuelve a ejecutar iniciar.bat.
 echo Para ver cual es: netstat -ano ^| findstr :8000
+echo Guia paso a paso: https://pitwall-f1-es.vercel.app/instalar.html
 echo.
 pause
 exit /b 1
@@ -155,6 +173,7 @@ exit /b 1
 echo.
 echo No se pudieron instalar las dependencias de Python.
 echo Comprueba tu conexion a internet y vuelve a intentarlo.
+echo Guia paso a paso: https://pitwall-f1-es.vercel.app/instalar.html
 echo.
 pause
 exit /b 1

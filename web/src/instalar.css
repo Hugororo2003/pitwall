@@ -1,0 +1,41 @@
+/* Guía de instalación (instalar.html). Reutiliza landing.css. */
+.guide-hero { padding: 56px 0 24px; }
+.guide-hero .lead { color: var(--muted); font-size: 18px; max-width: 60ch; margin: 0 0 24px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 10px; list-style: none; padding: 0; margin: 0 0 28px; }
+.facts li { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; font-size: 14px; }
+.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; max-width: 640px; }
+.toc h2 { font-size: 15px; margin: 0 0 8px; letter-spacing: 0.02em; display: block; }
+.toc ol { margin: 0; padding-left: 22px; columns: 2 240px; column-gap: 32px; }
+.toc li { margin: 0; padding: 4px 0; break-inside: avoid; }
+.guide-sec { padding: 48px 0 8px; }
+.guide-sec h2 { margin-bottom: 18px; }
+.steps.guide { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.steps.guide li { padding: 26px; scroll-margin-top: 72px; }
+.steps.guide li > h3 { font-size: 22px; margin-bottom: 12px; }
+.steps.guide p, .steps.guide li > ul, .steps.guide li > ol { color: var(--text); max-width: 68ch; }
+.steps.guide .muted { color: var(--muted); }
+.steps.guide ul, .steps.guide ol.inner { margin: 0 0 16px; padding-left: 22px; }
+.steps.guide li li { margin: 6px 0; }
+.steps.guide li li::before { content: none; }
+.steps.guide li li { display: list-item; background: none; border: 0; padding: 0; counter-increment: none; }
+.ui { display: inline-block; font-weight: 600; color: #fff; background: #1f2630; border: 1px solid #3a4452; border-radius: 6px; padding: 1px 8px; font-size: 0.95em; }
+kbd { font: 600 0.9em var(--mono); color: #fff; background: #1f2630; border: 1px solid #3a4452; border-bottom-width: 3px; border-radius: 6px; padding: 1px 8px; }
+.btn-dl { display: inline-block; margin: 4px 0 16px; padding: 14px 24px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; border-radius: 10px; }
+.btn-dl:hover { background: #ff1a12; color: #fff; }
+.callout { margin: 4px 0 16px; padding: 14px 18px; border-radius: 10px; border: 1px solid var(--line); border-left: 4px solid var(--info); background: rgba(96, 165, 250, 0.08); max-width: 68ch; }
+.callout.warn { border-left-color: var(--warn); background: rgba(251, 191, 36, 0.09); }
+.callout p { margin: 0; color: var(--text); }
+.callout strong { color: #fff; }
+.console { margin: 0 0 16px; padding: 14px 16px; background: #000; border: 1px solid var(--line); border-radius: 8px; font: 13px/1.6 var(--mono); color: #d7dbe0; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.guide-table { width: 100%; border-collapse: collapse; margin: 0 0 24px; }
+.guide-table th, .guide-table td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.guide-table th { color: var(--muted); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+.guide-table td:first-child { width: 42%; }
+.guide-table td code { white-space: normal; }
+.guide-end { padding: 24px 0 64px; }
+@media (max-width: 560px) {
+  .guide-hero { padding-top: 36px; }
+  .steps.guide li { padding: 18px; }
+  .guide-table th, .guide-table td { padding: 10px 6px; }
+  .guide-table td:first-child { width: 46%; }
+}

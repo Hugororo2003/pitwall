@@ -27,11 +27,15 @@ Tu ingeniero de carrera de F1, en tu PC: tiempos en directo y avisos de estrateg
 
 Solo necesitas **Python 3.11 o superior** (si no lo tienes, en Windows el lanzador te ofrece instalarlo).
 
+**¿Es tu primera vez?** Sigue la [guía paso a paso](https://pitwall-f1-es.vercel.app/instalar.html).
+
 ### Windows
 
 1. Descarga `pitwall-<versión>.zip` de la [última versión](https://github.com/Hugororo2003/pitwall/releases/latest).
-2. Descomprímelo (clic derecho > Extraer todo).
+2. Descomprímelo (clic derecho > Extraer todo). No lo abras desde dentro del zip.
 3. Haz doble clic en **`iniciar.bat`**. Se abrirá el panel en tu navegador.
+
+Si aparece «Windows protegió su PC», pulsa «Más información» > «Ejecutar de todas formas». Deja abierta la ventana negra mientras uses pitwall: si la cierras, se apaga.
 
 ### macOS y Linux
 
@@ -51,7 +55,8 @@ Pulsa `Ctrl+C` en la ventana del lanzador o simplemente ciérrala.
 - **«No se encontró Python»:** instálalo desde [python.org](https://www.python.org/downloads/) marcando «Add python.exe to PATH» (en Windows, `iniciar.bat` puede instalarlo por ti con winget; después ciérralo y ábrelo de nuevo).
 - **«El puerto 8000 está ocupado»:** hay otro programa usando ese puerto. Ciérralo y vuelve a ejecutar el lanzador. Si es el propio pitwall, el lanzador solo abre el navegador.
 - **Windows protege el equipo (SmartScreen) o el antivirus avisa:** pulsa «Más información» > «Ejecutar de todas formas». El archivo es un script de texto que puedes revisar antes.
-- **Falta `web/dist`:** has clonado el repositorio en vez de bajar el zip. Descarga el zip de la release, que ya trae el panel compilado, o sigue la sección de desarrollo.
+- **Falta `web/dist`:** si has clonado el repositorio en vez de bajar el zip, `iniciar.bat` compila el panel por sí mismo siempre que tengas Node.js 22 instalado. Si no, descarga el zip de la release, que ya trae el panel compilado.
+- **«Parece que has abierto iniciar.bat desde dentro del zip»:** extrae primero el zip (clic derecho > Extraer todo) y ejecuta `iniciar.bat` desde la carpeta extraída.
 
 ## Para desarrolladores
 

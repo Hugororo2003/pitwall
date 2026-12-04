@@ -10,6 +10,14 @@ echo
 echo "=== pitwall ==="
 echo
 
+# Si falta backend/, es que se ha ejecutado desde dentro del zip sin extraer
+if [ ! -d backend ]; then
+  echo "Parece que has abierto iniciar.sh desde dentro del zip, o falta la carpeta \"backend\"."
+  echo "Primero extrae el zip y luego ejecuta ./iniciar.sh desde la carpeta extraída."
+  echo "Guía paso a paso: https://pitwall-f1-es.vercel.app/instalar.html"
+  exit 1
+fi
+
 abrir_navegador() {
   case "$(uname -s)" in
     Darwin) open "$URL" ;;

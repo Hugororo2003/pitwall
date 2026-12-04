@@ -40,10 +40,11 @@ jobs:
           cp -r web/dist "$DEST/web/dist"
           cp requirements.txt iniciar.bat iniciar.sh LICENSE README.md "$DEST/"
           chmod +x "$DEST/iniciar.sh"
+          printf '[InternetShortcut]\r\nURL=https://pitwall-f1-es.vercel.app/instalar.html\r\n' > "$DEST/Guia de instalacion.url"
           cd "$STAGE"
           zip -r -q "$GITHUB_WORKSPACE/pitwall-$GITHUB_REF_NAME.zip" pitwall
 
       - name: Crear la release de GitHub
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" pitwall-*.zip --title "pitwall $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" pitwall-*.zip --title "pitwall $GITHUB_REF_NAME" --generate-notes --notes "**¿Primera vez?** Descarga \`pitwall-$GITHUB_REF_NAME.zip\` (no «Source code») y sigue la [guía de instalación paso a paso](https://pitwall-f1-es.vercel.app/instalar.html)."

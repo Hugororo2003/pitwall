@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => ({
       input: {
         main: resolve(__dirname, 'index.html'),
         app: resolve(__dirname, 'app.html'),
+        instalar: resolve(__dirname, 'instalar.html'),
       },
     },
   },

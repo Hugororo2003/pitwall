@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cómo instalar pitwall en Windows, paso a paso</title>
+    <meta name="description" content="Guía para instalar pitwall en Windows sin saber de informática: descarga, extrae el zip, haz doble clic en iniciar.bat y listo. Qué hacer si algo falla." />
+    <meta name="theme-color" content="#0d0f12" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="pitwall" />
+    <meta property="og:title" content="Cómo instalar pitwall en Windows, paso a paso" />
+    <meta property="og:description" content="Guía sencilla para instalar y arrancar pitwall en tu PC con Windows." />
+    <meta property="og:url" content="https://pitwall-f1-es.vercel.app/instalar.html" />
+    <meta property="og:image" content="https://pitwall-f1-es.vercel.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://pitwall-f1-es.vercel.app/instalar.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="landing">
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+
+    <header class="nav">
+      <div class="wrap nav-in">
+        <a class="brand" href="/" aria-label="pitwall, ir al inicio"><span class="dot" aria-hidden="true"></span>pitwall</a>
+        <nav aria-label="Principal">
+          <a href="/">Inicio</a>
+          <a href="/app.html">Demo</a>
+          <a href="#problemas">Si algo falla</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <section class="guide-hero wrap" id="top">
+        <p class="eyebrow mono">GUÍA DE INSTALACIÓN · WINDOWS</p>
+        <h1>Instala pitwall en tu PC, <span class="accent">paso a paso</span>.</h1>
+        <p class="lead">No hace falta saber de informática. Sigue los pasos en orden y en unos minutos tendrás tu ingeniero de carrera funcionando.</p>
+        <nav class="toc" aria-labelledby="h-toc">
+          <h2 id="h-toc">Qué vas a encontrar aquí</h2>
+          <ol>
+            <li><a href="#antes">Antes de empezar</a></li>
+            <li><a href="#descargar">Descárgalo</a></li>
+            <li><a href="#extraer">Extráelo</a></li>
+            <li><a href="#arrancar">Arráncalo</a></li>
+            <li><a href="#python">Si no tienes Python</a></li>
+            <li><a href="#primera-vez">La primera vez</a></li>
+            <li><a href="#usar">Úsalo</a></li>
+            <li><a href="#despues">Las siguientes veces</a></li>
+            <li><a href="#problemas">Si algo falla</a></li>
+            <li><a href="#mac-linux">macOS y Linux</a></li>
+          </ol>
+        </nav>
+      </section>
+
+      <section class="wrap guide-sec" id="antes" aria-labelledby="h-antes">
+        <h2 id="h-antes">Antes de empezar</h2>
+        <ul class="facts">
+          <li>Windows 10 u 11</li>
+          <li>Internet (la primera vez)</li>
+          <li>Unos 5 minutos</li>
+        </ul>
+        <p class="sub">Todo se queda en tu ordenador: no hace falta crear cuenta ni dar ninguna clave. ¿Usas Mac o Linux? Ve a <a href="#mac-linux">la sección del final</a>.</p>
+      </section>
+
+      <section class="wrap guide-sec" id="pasos" aria-labelledby="h-pasos">
+        <h2 id="h-pasos">Paso a paso</h2>
+        <ol class="steps guide">
+          <li id="descargar">
+            <h3>Descárgalo</h3>
+            <p>Pulsa este botón. Se abre la página de GitHub, donde está guardado el programa.</p>
+            <p><a class="btn-dl" href="https://github.com/Hugororo2003/pitwall/releases/latest" rel="noopener">Ir a la última versión</a></p>
+            <p>En esa página baja hasta la palabra <span class="ui">Assets</span> (significa «archivos»). Haz clic en el archivo que se llama <code class="mono">pitwall-vX.Y.Z.zip</code>. Las letras X.Y.Z son el número de versión, por ejemplo <code class="mono">pitwall-v0.1.3.zip</code>.</p>
+            <div class="callout warn"><p><strong>Ojo:</strong> no descargues <span class="ui">Source code (zip)</span>. Ese no funciona para esta guía.</p></div>
+            <p class="small muted">El archivo se guarda normalmente en la carpeta Descargas.</p>
+          </li>
+          <li id="extraer">
+            <h3>Extráelo</h3>
+            <p>Un zip es una carpeta comprimida. Hay que abrirla del todo antes de usarla:</p>
+            <ol class="inner">
+              <li>Haz clic derecho sobre el archivo zip.</li>
+              <li>Elige <span class="ui">Extraer todo…</span></li>
+              <li>Pulsa el botón <span class="ui">Extraer</span>.</li>
+            </ol>
+            <p>Se creará una carpeta llamada <code class="mono">pitwall</code> junto al zip.</p>
+            <div class="callout warn"><p><strong>Importante:</strong> no abras el zip con doble clic para usarlo desde dentro. Si lo haces, <code class="mono">iniciar.bat</code> no encuentra sus archivos y no arranca. Extrae siempre primero.</p></div>
+          </li>
+          <li id="arrancar">
+            <h3>Arráncalo</h3>
+            <p>Abre la carpeta <code class="mono">pitwall</code> que acabas de extraer y haz doble clic en <code class="mono">iniciar.bat</code>.</p>
+            <p>Puede que Windows muestre una ventana azul que dice <span class="ui">Windows protegió su PC</span>. No pasa nada. Haz esto:</p>
+            <ol class="inner">
+              <li>Pulsa <span class="ui">Más información</span>.</li>
+              <li>Pulsa el botón <span class="ui">Ejecutar de todas formas</span>.</li>
+            </ol>
+            <p class="muted">¿Por qué sale? Windows avisa con todos los programas que no tienen firma digital, y esa firma se paga. pitwall es un proyecto personal y gratuito, así que no la tiene. <code class="mono">iniciar.bat</code> es un archivo de texto: puedes abrirlo con el Bloc de notas y leer qué hace.</p>
+            <p class="muted">Si tu antivirus avisa de algo parecido, es por el mismo motivo.</p>
+          </li>
+          <li id="python">
+            <h3>Si no tienes Python</h3>
+            <p>pitwall necesita Python, un programa que lo hace funcionar por dentro. Si no lo tienes, se abrirá una ventana negra (la consola) con este texto:</p>
+            <pre class="console" tabindex="0">No se ha encontrado Python 3.11 o superior en este equipo.
+Quieres instalar Python 3.12? [S/N]</pre>
+            <ol class="inner">
+              <li>Pulsa la tecla <kbd>S</kbd>.</li>
+              <li>Windows te preguntará <span class="ui">¿Quieres permitir que esta aplicación haga cambios…?</span> Pulsa <span class="ui">Sí</span>.</li>
+              <li>Cuando la consola te diga que cierres la ventana, ciérrala y vuelve a hacer doble clic en <code class="mono">iniciar.bat</code>.</li>
+            </ol>
+            <p><strong>¿Prefieres instalarlo a mano?</strong> Entra en <a href="https://www.python.org/downloads/" rel="noopener">python.org/downloads</a>, descarga Python 3.11 o superior y, al instalarlo, marca la casilla <span class="ui">Add python.exe to PATH</span>. Esa casilla sirve para que Windows sepa encontrarlo.</p>
+          </li>
+          <li id="primera-vez">
+            <h3>La primera vez tarda un poco</h3>
+            <p>En la ventana negra irán saliendo estos mensajes, en este orden:</p>
+            <pre class="console" tabindex="0">Python encontrado: py -3
+Creando el entorno virtual (solo la primera vez) ...
+Instalando dependencias de Python. Tarda un par de minutos la primera vez ...
+Arrancando pitwall en http://127.0.0.1:8000</pre>
+            <p>Tarda un par de minutos. Es normal que pase un rato sin cambiar nada. Espera. Las siguientes veces tardará solo unos segundos.</p>
+            <p class="small muted">Si en tu pantalla pone <code class="mono">python</code> en vez de <code class="mono">py -3</code> en la primera línea, también es correcto.</p>
+          </li>
+          <li id="usar">
+            <h3>Úsalo</h3>
+            <p>El navegador se abre solo en <code class="mono">http://127.0.0.1:8000</code>. Esa dirección es tu propio ordenador, no es una página de internet. Si no se abre, escríbela tú en la barra del navegador.</p>
+            <div class="callout"><p><strong>Deja la ventana negra abierta mientras uses pitwall.</strong> Puedes minimizarla. Si la cierras, pitwall se apaga.</p></div>
+            <ul>
+              <li><strong>Repetición:</strong> elige el <span class="ui">Año</span> y la <span class="ui">Carrera</span>, la velocidad (1x, 10x, 30x o max) y pulsa <span class="ui">Iniciar</span>. Es ideal para probarlo sin esperar a un fin de semana de carrera. La primera vez que eliges una carrera tarda un poco más porque se descarga.</li>
+              <li><strong>Directo:</strong> durante una sesión de F1, cambia a <span class="ui">Directo</span> y pulsa <span class="ui">Conectar</span>.</li>
+            </ul>
+          </li>
+          <li id="despues">
+            <h3>Las siguientes veces, pararlo y actualizarlo</h3>
+            <ul>
+              <li><strong>Volver a usarlo:</strong> doble clic en <code class="mono">iniciar.bat</code>, como la primera vez.</li>
+              <li><strong>Un truco:</strong> haz clic derecho en <code class="mono">iniciar.bat</code> y elige <span class="ui">Enviar a</span> y después <span class="ui">Escritorio (crear acceso directo)</span>. Así lo abres desde el escritorio.</li>
+              <li><strong>Pararlo:</strong> cierra la ventana negra, o pulsa <kbd>Ctrl</kbd> + <kbd>C</kbd> dentro de ella.</li>
+              <li><strong>Actualizarlo:</strong> cuando salga una versión nueva, descarga su zip, extráelo y usa la carpeta nueva. La carpeta vieja ya se puede borrar.</li>
+            </ul>
+          </li>
+        </ol>
+      </section>
+
+      <section class="wrap guide-sec" id="problemas" aria-labelledby="h-problemas">
+        <h2 id="h-problemas">Si algo falla</h2>
+        <p class="sub">Busca en la columna de la izquierda lo que ves en pantalla.</p>
+        <table class="guide-table">
+          <thead><tr><th scope="col">Si ves esto</th><th scope="col">Haz esto</th></tr></thead>
+          <tbody>
+            <tr><td><code>Parece que has abierto iniciar.bat desde dentro del zip</code></td><td>Primero extrae el zip (<a href="#extraer">paso Extráelo</a>) y abre <code>iniciar.bat</code> desde la carpeta <code>pitwall</code> extraída.</td></tr>
+            <tr><td><span class="ui">Windows protegió su PC</span> o un aviso del antivirus</td><td>Pulsa <span class="ui">Más información</span> y luego <span class="ui">Ejecutar de todas formas</span>. Mira el <a href="#arrancar">paso Arráncalo</a>.</td></tr>
+            <tr><td><code>No se ha encontrado Python 3.11 o superior en este equipo.</code></td><td>Pulsa <kbd>S</kbd> para instalarlo. Mira <a href="#python">Si no tienes Python</a>.</td></tr>
+            <tr><td><code>El puerto 8000 esta ocupado por otro programa</code></td><td>Un «puerto» es como una puerta por donde se comunican los programas, y otro programa está usando la de pitwall. Ciérralo o reinicia el ordenador y vuelve a abrir <code>iniciar.bat</code>.</td></tr>
+            <tr><td><code>No se pudieron instalar las dependencias de Python</code></td><td>Casi siempre es internet. Comprueba la conexión y vuelve a abrir <code>iniciar.bat</code>.</td></tr>
+            <tr><td><code>pitwall ya esta funcionando</code></td><td>Todo bien: pitwall ya estaba abierto y solo se abre el navegador.</td></tr>
+            <tr><td>El navegador no se abre solo</td><td>Escribe <code>http://127.0.0.1:8000</code> en la barra de direcciones. La ventana negra debe seguir abierta.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="wrap guide-end" id="mac-linux" aria-labelledby="h-mac">
+        <h2 id="h-mac">macOS y Linux</h2>
+        <p>Necesitas Python 3.11 o superior. Descarga y extrae el zip, abre un terminal dentro de la carpeta <code class="mono">pitwall</code> y escribe:</p>
+        <pre class="console" tabindex="0">chmod +x iniciar.sh
+./iniciar.sh</pre>
+        <p class="small muted">El primer comando (<code class="mono">chmod +x</code>) solo hace falta la primera vez: da permiso al archivo para ejecutarse.</p>
+        <p><strong>¿Sigue sin funcionar?</strong> <a href="https://github.com/Hugororo2003/pitwall/issues/new/choose" rel="noopener">Abre una incidencia</a> y cuéntanos qué ves en pantalla.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot-top">
+          <a class="brand" href="/" aria-label="pitwall, ir al inicio"><span class="dot" aria-hidden="true"></span>pitwall</a>
+          <p class="small muted foot-tag">Ingeniero de carrera de F1, en tu PC.</p>
+          <p class="small foot-links">
+            <a href="https://github.com/Hugororo2003/pitwall" rel="noopener">Repositorio</a>
+            <a href="https://github.com/Hugororo2003" rel="noopener">GitHub</a>
+            <a href="https://www.linkedin.com/in/hugo-rodriguez-rodriguez" rel="noopener">LinkedIn</a>
+            <a href="https://hugorodriguez.vercel.app/es" rel="noopener">Hugo Rodríguez</a>
+          </p>
+        </div>
+        <p class="legal">Proyecto personal no oficial, sin relación con la Formula 1, la FIA ni sus equipos. Datos de OpenF1 y del cronometraje público de F1, solo para uso personal y no comercial. F1 y Formula 1 son marcas de Formula One Licensing B.V.</p>
+        <p class="small muted">Licencia MIT · <span id="app-version" class="mono"></span> · Hecho por <a href="https://hugorodriguez.vercel.app/es" rel="noopener">Hugo Rodríguez</a></p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/instalar.ts"></script>
+  </body>
+</html>
