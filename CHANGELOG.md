@@ -5,6 +5,19 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [Versionado semántico](https://semver.org/lang/es/).
 
+## [0.1.3] - 2026-12-04
+
+### Añadido
+
+- Guía de instalación paso a paso en la web (instalar.html), pensada para quien no es informático.
+- Acceso directo a la guía dentro del zip de la release.
+- Aviso en iniciar.bat e iniciar.sh si se abren desde dentro del zip sin extraerlo.
+
+### Cambiado
+
+- La landing y el README explican cómo extraer el zip y qué hacer con el aviso de Windows.
+- La demo de Canadá 2024 usa los nuevos mensajes en español.
+
 ## [0.1.2] - 2026-12-03
 
 ### Añadido
@@ -51,6 +64,7 @@ y el proyecto usa [Versionado semántico](https://semver.org/lang/es/).
 
 - Bandera a cuadros al terminar la carrera.
 
+[0.1.3]: https://github.com/Hugororo2003/pitwall/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Hugororo2003/pitwall/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Hugororo2003/pitwall/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Hugororo2003/pitwall/releases/tag/v0.1.0
