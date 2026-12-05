@@ -16,6 +16,7 @@ from ..feed import events as ev
 from ..feed.openf1 import LIVE_LOCK_MESSAGE, OpenF1LiveLock
 from ..feed.replay import parse_speed
 from .live import register_live_routes
+from .quiet import install_quiet_handler
 from .session import SessionError, SessionManager
 from .sources import list_races, load_replay_events
 
@@ -48,6 +49,7 @@ def create_app(loader: Optional[Callable[[StartRequest], Sequence[ev.FeedEvent]]
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        install_quiet_handler(asyncio.get_running_loop())
         manager.start_publisher()
         yield
         await manager.shutdown()
