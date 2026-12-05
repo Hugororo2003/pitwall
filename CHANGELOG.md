@@ -5,6 +5,13 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [Versionado semántico](https://semver.org/lang/es/).
 
+## [0.1.4] - 2026-12-05
+
+### Corregido
+
+- Si hay una sesión de F1 en directo, las repeticiones muestran un aviso claro en español en lugar de un error. OpenF1 bloquea las descargas durante el directo.
+- Las carreras ya descargadas se pueden ver aunque haya una sesión en directo, sin conectarse a OpenF1.
+
 ## [0.1.3] - 2026-12-04
 
 ### Añadido
@@ -64,6 +71,7 @@ y el proyecto usa [Versionado semántico](https://semver.org/lang/es/).
 
 - Bandera a cuadros al terminar la carrera.
 
+[0.1.4]: https://github.com/Hugororo2003/pitwall/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/Hugororo2003/pitwall/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Hugororo2003/pitwall/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Hugororo2003/pitwall/compare/v0.1.0...v0.1.1
