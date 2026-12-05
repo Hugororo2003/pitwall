@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import logging.handlers
+import os
 import sys
 import tempfile
 import webbrowser
@@ -76,8 +77,9 @@ def is_external_url(href: str, origin: str) -> bool:
     return (scheme, parsed.netloc.lower()) != (o.scheme.lower(), o.netloc.lower())
 
 
-def acquire_single_instance(name: str = "pitwall-desktop") -> Optional[Any]:
+def acquire_single_instance(name: Optional[str] = None) -> Optional[Any]:
     """Return a handle to keep alive, or None if another instance already holds it."""
+    name = name or os.environ.get("PITWALL_INSTANCE") or "pitwall-desktop"
     if sys.platform == "win32":
         import ctypes
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)

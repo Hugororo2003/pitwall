@@ -13,3 +13,6 @@ data/live_recordings/
 .claude/
 data/logs/
 data/webview/
+
+# PyInstaller output
+/build/
