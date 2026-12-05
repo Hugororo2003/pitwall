@@ -168,7 +168,7 @@ def main(argv=None) -> None:
     r.add_argument("--laps", type=int, help="vueltas totales de la carrera (OpenF1 no las proporciona)")
     r.add_argument("--all-rc", action="store_true", help="mostrar también los mensajes de bandera azul")
     lv = sub.add_parser("live", help="conectar con el feed oficial de cronometraje en directo e imprimir la torre")
-    lv.add_argument("--record", action="store_true", help="guardar los mensajes en bruto en data/live_recordings/")
+    lv.add_argument("--record", action="store_true", help="guardar los mensajes en bruto en la carpeta live_recordings/ de datos")
     lv.add_argument("--from-recording", help="reproducir una grabación .jsonl por el mismo conversor")
     lv.add_argument("--speed", default="max", help="velocidad de reproducción de la grabación: 1, 10x o max")
     lv.add_argument("--every", type=int, default=5, help="imprimir la torre cada N vueltas")

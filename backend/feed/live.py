@@ -3,7 +3,7 @@
 LiveSource turns any stream of RawMessage (the real SignalR client, or a recorded session) into the
 normalized FeedEvents of events.py, so RaceState and the strategy code are source-agnostic.
 
-Recording: LiveSource(record=True) writes every raw message to data/live_recordings/<timestamp>.jsonl;
+Recording: LiveSource(record=True) writes every raw message to <datos>/live_recordings/<timestamp>.jsonl (dev: data/live_recordings/);
 RecordingMessages(path) replays such a file through the very same converter (offline testing).
 Recording format, one JSON object per line:
   {"t": "<wall clock ISO>", "kind": "snapshot", "data": {topic: full state}}
@@ -23,9 +23,11 @@ from .events import FeedEvent
 from .livetiming_convert import LiveTimingConverter
 from .signalr import DEFAULT_TOPICS, RawMessage, SignalRCoreClient, parse_ts
 
+from ..paths import recordings_dir
+
 log = logging.getLogger(__name__)
 
-RECORDINGS_DIR = Path(__file__).resolve().parents[2] / "data" / "live_recordings"
+RECORDINGS_DIR = recordings_dir()
 
 
 def new_recording_path(directory: Path = RECORDINGS_DIR) -> Path:

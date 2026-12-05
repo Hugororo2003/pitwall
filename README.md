@@ -65,7 +65,7 @@ Pulsa `Ctrl+C` en la ventana del lanzador o simplemente ciérrala.
 git clone https://github.com/Hugororo2003/pitwall.git
 cd pitwall
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt   # en macOS/Linux: .venv/bin/python -m pip install -r requirements.txt
+.venv\Scripts\python -m pip install -r requirements-dev.txt   # en macOS/Linux: .venv/bin/python -m pip install -r requirements-dev.txt
 
 cd web
 npm ci

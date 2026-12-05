@@ -1,4 +1,4 @@
-"""OpenF1 REST client with throttling and on-disk caching (data/cache/openf1/)."""
+"""OpenF1 REST client with throttling and on-disk caching (<datos>/cache/openf1/; en dev data/cache/openf1/)."""
 from __future__ import annotations
 
 import json
@@ -9,8 +9,11 @@ from typing import Optional
 
 import httpx
 
+from ..paths import cache_dir
+from ..version import __version__
+
 BASE_URL = "https://api.openf1.org/v1"
-DEFAULT_CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "cache"
+DEFAULT_CACHE_DIR = cache_dir()
 
 ENDPOINTS = ("drivers", "laps", "stints", "pit", "position", "intervals", "race_control", "weather")
 # Bulky fields we never use; dropped before caching.
@@ -58,7 +61,7 @@ class OpenF1Client:
                  http: Optional[httpx.Client] = None) -> None:
         self.cache_dir = Path(cache_dir) if cache_dir else DEFAULT_CACHE_DIR
         self.throttle = throttle or Throttle()
-        self._http = http or httpx.Client(timeout=60, headers={"User-Agent": "personal-f1-engineer/0.1"})
+        self._http = http or httpx.Client(timeout=60, headers={"User-Agent": f"pitwall/{__version__}"})
 
     def _get(self, endpoint: str, params: dict) -> list:
         for attempt in range(5):

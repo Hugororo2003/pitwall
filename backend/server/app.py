@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Callable, List, Literal, Optional, Sequence, Union
@@ -15,12 +16,16 @@ from pydantic import BaseModel
 from ..feed import events as ev
 from ..feed.openf1 import LIVE_LOCK_MESSAGE, OpenF1LiveLock
 from ..feed.replay import parse_speed
+from ..paths import is_frozen, web_dist
+from ..version import __version__
 from .live import register_live_routes
 from .quiet import install_quiet_handler
 from .session import SessionError, SessionManager
 from .sources import list_races, load_replay_events
 
-WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
+log = logging.getLogger(__name__)
+
+WEB_DIST = web_dist()
 
 
 class StartRequest(BaseModel):
@@ -54,7 +59,7 @@ def create_app(loader: Optional[Callable[[StartRequest], Sequence[ev.FeedEvent]]
         yield
         await manager.shutdown()
 
-    app = FastAPI(title="F1 race engineer panel", lifespan=lifespan)
+    app = FastAPI(title="F1 race engineer panel", lifespan=lifespan, version=__version__)
     app.state.manager = manager
 
     @app.get("/api/sessions")
@@ -65,6 +70,10 @@ def create_app(loader: Optional[Callable[[StartRequest], Sequence[ev.FeedEvent]]
             raise HTTPException(503, LIVE_LOCK_MESSAGE)
         except Exception as exc:
             raise HTTPException(502, f"OpenF1 sessions lookup failed: {exc}")
+
+    @app.get("/api/version")
+    async def _version() -> dict:
+        return {"version": __version__}
 
     @app.get("/api/state")
     def state():
@@ -137,5 +146,7 @@ def create_app(loader: Optional[Callable[[StartRequest], Sequence[ev.FeedEvent]]
             return RedirectResponse("/app.html")
 
         app.mount("/", StaticFiles(directory=str(WEB_DIST), html=True), name="web")
+    elif is_frozen():
+        log.error("Falta el panel web (%s/app.html): la aplicación empaquetada está incompleta", WEB_DIST)
 
     return app

@@ -38,8 +38,8 @@ class LiveEngine:
 
 
 class LiveStartRequest(BaseModel):
-    record: bool = False  # also save raw messages to data/live_recordings/
-    recording: Optional[str] = None  # file name inside data/live_recordings/: replay it as "live"
+    record: bool = False  # also save raw messages to <datos>/live_recordings/
+    recording: Optional[str] = None  # file name inside <datos>/live_recordings/: replay it as "live"
     speed: str = "max"  # only used with `recording`
 
 
