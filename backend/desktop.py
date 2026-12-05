@@ -133,7 +133,8 @@ def focus_existing_window(title: str = WINDOW_TITLE) -> bool:
 
 
 def show_error(message: str) -> None:
-    if sys.platform == "win32":
+    # PITWALL_NO_DIALOGS=1 (CI, pruebas): solo al log, sin MessageBox bloqueante
+    if sys.platform == "win32" and not os.environ.get("PITWALL_NO_DIALOGS"):
         import ctypes
         ctypes.windll.user32.MessageBoxW(None, message, "pitwall", 0x10)  # MB_ICONERROR
         return
@@ -180,7 +181,7 @@ def main() -> int:
         try:
             import webview
             window = webview.create_window(
-                WINDOW_TITLE, server.url + "/app.html", js_api=Api(),
+                WINDOW_TITLE, server.url + "/app.html?desktop", js_api=Api(),
                 width=1400, height=900, min_size=(1000, 650),
                 background_color="#0d0f12", text_select=True)
             window.events.loaded += lambda: window.evaluate_js(EXTERNAL_LINKS_JS)

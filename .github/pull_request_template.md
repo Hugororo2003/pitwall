@@ -10,3 +10,5 @@
 
 - [ ] Los tests de Python pasan (`python -m pytest -q`)
 - [ ] Los tests del panel pasan (`cd web && npm test`)
+- [ ] Si toca `packaging/` o `backend/desktop.py`: instalador probado (instalar, abrir, actualizar con pitwall abierto, desinstalar)
+- [ ] CHANGELOG actualizado

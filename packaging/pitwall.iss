@@ -1,6 +1,6 @@
 ﻿; Instalador de pitwall (Inno Setup 6).
 ; Compilar: .venv/Scripts/python packaging/build_installer.py
-; Manual:   ISCC /DMyAppVersion=0.1.5 packaging\pitwall.iss
+; Manual:   ISCC /DMyAppVersion=<versión> packaging\pitwall.iss
 
 #ifndef MyAppVersion
   #define MyAppVersion "0.0.0-dev"
@@ -49,6 +49,8 @@ Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
 Source: "..\build\dist\pitwall\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\pitwall"; Filename: "{app}\pitwall.exe"

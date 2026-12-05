@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cómo instalar pitwall en Windows, paso a paso</title>
-    <meta name="description" content="Guía para instalar pitwall en Windows sin saber de informática: descarga, extrae el zip, haz doble clic en iniciar.bat y listo. Qué hacer si algo falla." />
+    <meta name="description" content="Guía para instalar pitwall en Windows sin saber de informática: descarga el instalador, haz doble clic y ábrelo desde el menú Inicio. Qué hacer si algo falla." />
     <meta name="theme-color" content="#0d0f12" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:site_name" content="pitwall" />
     <meta property="og:title" content="Cómo instalar pitwall en Windows, paso a paso" />
-    <meta property="og:description" content="Guía sencilla para instalar y arrancar pitwall en tu PC con Windows." />
+    <meta property="og:description" content="Guía sencilla para instalar pitwall en tu PC con Windows: un instalador, sin Python ni cuentas." />
     <meta property="og:url" content="https://pitwall-f1-es.vercel.app/instalar.html" />
     <meta property="og:image" content="https://pitwall-f1-es.vercel.app/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -35,20 +35,20 @@
       <section class="guide-hero wrap" id="top">
         <p class="eyebrow mono">GUÍA DE INSTALACIÓN · WINDOWS</p>
         <h1>Instala pitwall en tu PC, <span class="accent">paso a paso</span>.</h1>
-        <p class="lead">No hace falta saber de informática. Sigue los pasos en orden y en unos minutos tendrás tu ingeniero de carrera funcionando.</p>
+        <p class="lead">No hace falta saber de informática ni tener Python. Descarga el instalador, sigue los pasos en orden y en unos minutos tendrás tu ingeniero de carrera en su propia ventana.</p>
         <nav class="toc" aria-labelledby="h-toc">
           <h2 id="h-toc">Qué vas a encontrar aquí</h2>
           <ol>
             <li><a href="#antes">Antes de empezar</a></li>
             <li><a href="#descargar">Descárgalo</a></li>
-            <li><a href="#extraer">Extráelo</a></li>
-            <li><a href="#arrancar">Arráncalo</a></li>
-            <li><a href="#python">Si no tienes Python</a></li>
-            <li><a href="#primera-vez">La primera vez</a></li>
+            <li><a href="#abrir-instalador">Ábrelo</a></li>
+            <li><a href="#smartscreen">Si Windows te avisa</a></li>
+            <li><a href="#asistente">Sigue el asistente</a></li>
+            <li><a href="#abrir">Ábrelo desde Inicio</a></li>
             <li><a href="#usar">Úsalo</a></li>
-            <li><a href="#despues">Las siguientes veces</a></li>
+            <li><a href="#despues">Actualizar, desinstalar y tus datos</a></li>
             <li><a href="#problemas">Si algo falla</a></li>
-            <li><a href="#mac-linux">macOS y Linux</a></li>
+            <li><a href="#mac-linux">macOS, Linux y el zip</a></li>
           </ol>
         </nav>
       </section>
@@ -56,11 +56,11 @@
       <section class="wrap guide-sec" id="antes" aria-labelledby="h-antes">
         <h2 id="h-antes">Antes de empezar</h2>
         <ul class="facts">
-          <li>Windows 10 u 11</li>
-          <li>Internet (la primera vez)</li>
+          <li>Windows 10 u 11 (64 bits)</li>
+          <li>Internet para descargar y para ver carreras</li>
           <li>Unos 5 minutos</li>
         </ul>
-        <p class="sub">Todo se queda en tu ordenador: no hace falta crear cuenta ni dar ninguna clave. ¿Usas Mac o Linux? Ve a <a href="#mac-linux">la sección del final</a>.</p>
+        <p class="sub">No necesitas instalar Python, ni permisos de administrador, ni crear cuenta o dar ninguna clave. Todo se queda en tu ordenador. ¿Usas Mac o Linux, o prefieres el zip? Ve a <a href="#mac-linux">la sección del final</a>.</p>
       </section>
 
       <section class="wrap guide-sec" id="pasos" aria-labelledby="h-pasos">
@@ -68,72 +68,53 @@
         <ol class="steps guide">
           <li id="descargar">
             <h3>Descárgalo</h3>
-            <p>Pulsa este botón. Se abre la página de GitHub, donde está guardado el programa.</p>
-            <p><a class="btn-dl" href="https://github.com/Hugororo2003/pitwall/releases/latest" rel="noopener">Ir a la última versión</a></p>
-            <p>En esa página baja hasta la palabra <span class="ui">Assets</span> (significa «archivos»). Haz clic en el archivo que se llama <code class="mono">pitwall-vX.Y.Z.zip</code>. Las letras X.Y.Z son el número de versión, por ejemplo <code class="mono">pitwall-v0.1.3.zip</code>.</p>
-            <div class="callout warn"><p><strong>Ojo:</strong> no descargues <span class="ui">Source code (zip)</span>. Ese no funciona para esta guía.</p></div>
-            <p class="small muted">El archivo se guarda normalmente en la carpeta Descargas.</p>
+            <p>Pulsa este botón. Se descarga el instalador de pitwall, un archivo que se llama <code class="mono">pitwall-setup.exe</code>.</p>
+            <p><a class="btn-dl" href="https://github.com/Hugororo2003/pitwall/releases/latest/download/pitwall-setup.exe" rel="noopener">Descargar para Windows</a></p>
+            <p class="small muted">El archivo se guarda normalmente en la carpeta Descargas. ¿Prefieres ver todas las versiones? Están en <a href="https://github.com/Hugororo2003/pitwall/releases/latest" rel="noopener">la página de la última versión</a>.</p>
           </li>
-          <li id="extraer">
-            <h3>Extráelo</h3>
-            <p>Un zip es una carpeta comprimida. Hay que abrirla del todo antes de usarla:</p>
-            <ol class="inner">
-              <li>Haz clic derecho sobre el archivo zip.</li>
-              <li>Elige <span class="ui">Extraer todo…</span></li>
-              <li>Pulsa el botón <span class="ui">Extraer</span>.</li>
-            </ol>
-            <p>Se creará una carpeta llamada <code class="mono">pitwall</code> junto al zip.</p>
-            <div class="callout warn"><p><strong>Importante:</strong> no abras el zip con doble clic para usarlo desde dentro. Si lo haces, <code class="mono">iniciar.bat</code> no encuentra sus archivos y no arranca. Extrae siempre primero.</p></div>
+          <li id="abrir-instalador">
+            <h3>Ábrelo</h3>
+            <p>Abre la carpeta Descargas y haz doble clic en <code class="mono">pitwall-setup.exe</code>.</p>
           </li>
-          <li id="arrancar">
-            <h3>Arráncalo</h3>
-            <p>Abre la carpeta <code class="mono">pitwall</code> que acabas de extraer y haz doble clic en <code class="mono">iniciar.bat</code>.</p>
+          <li id="smartscreen">
+            <h3>Si Windows te avisa</h3>
             <p>Puede que Windows muestre una ventana azul que dice <span class="ui">Windows protegió su PC</span>. No pasa nada. Haz esto:</p>
             <ol class="inner">
               <li>Pulsa <span class="ui">Más información</span>.</li>
               <li>Pulsa el botón <span class="ui">Ejecutar de todas formas</span>.</li>
             </ol>
-            <p class="muted">¿Por qué sale? Windows avisa con todos los programas que no tienen firma digital, y esa firma se paga. pitwall es un proyecto personal y gratuito, así que no la tiene. <code class="mono">iniciar.bat</code> es un archivo de texto: puedes abrirlo con el Bloc de notas y leer qué hace.</p>
+            <p class="muted">¿Por qué sale? Windows avisa con todos los programas que no tienen firma digital, y esa firma se paga. pitwall es un proyecto personal y gratuito, así que no la tiene.</p>
             <p class="muted">Si tu antivirus avisa de algo parecido, es por el mismo motivo.</p>
           </li>
-          <li id="python">
-            <h3>Si no tienes Python</h3>
-            <p>pitwall necesita Python, un programa que lo hace funcionar por dentro. Si no lo tienes, se abrirá una ventana negra (la consola) con este texto:</p>
-            <pre class="console" tabindex="0">No se ha encontrado Python 3.11 o superior en este equipo.
-Quieres instalar Python 3.12? [S/N]</pre>
-            <ol class="inner">
-              <li>Pulsa la tecla <kbd>S</kbd>.</li>
-              <li>Windows te preguntará <span class="ui">¿Quieres permitir que esta aplicación haga cambios…?</span> Pulsa <span class="ui">Sí</span>.</li>
-              <li>Cuando la consola te diga que cierres la ventana, ciérrala y vuelve a hacer doble clic en <code class="mono">iniciar.bat</code>.</li>
-            </ol>
-            <p><strong>¿Prefieres instalarlo a mano?</strong> Entra en <a href="https://www.python.org/downloads/" rel="noopener">python.org/downloads</a>, descarga Python 3.11 o superior y, al instalarlo, marca la casilla <span class="ui">Add python.exe to PATH</span>. Esa casilla sirve para que Windows sepa encontrarlo.</p>
+          <li id="asistente">
+            <h3>Sigue el asistente</h3>
+            <p>Pulsa <span class="ui">Siguiente</span> en cada pantalla. No te pedirá permisos de administrador: pitwall se instala solo para tu usuario de Windows.</p>
+            <ul>
+              <li>Verás una casilla para crear un <strong>acceso directo en el escritorio</strong>. Viene marcada: déjala así si quieres abrir pitwall con un doble clic.</li>
+              <li>Si te avisa de que falta <strong>Microsoft Edge WebView2</strong>, es un componente de Windows que pitwall usa para mostrar su ventana. Ya viene en Windows 11 y en Windows 10 al día. Si falta, el instalador te da un enlace para bajarlo (también está en <a href="https://go.microsoft.com/fwlink/p/?LinkId=2124703" rel="noopener">este enlace de Microsoft</a>). Instálalo y vuelve a abrir el instalador de pitwall.</li>
+            </ul>
+            <p>Al terminar, pulsa <span class="ui">Finalizar</span>.</p>
           </li>
-          <li id="primera-vez">
-            <h3>La primera vez tarda un poco</h3>
-            <p>En la ventana negra irán saliendo estos mensajes, en este orden:</p>
-            <pre class="console" tabindex="0">Python encontrado: py -3
-Creando el entorno virtual (solo la primera vez) ...
-Instalando dependencias de Python. Tarda un par de minutos la primera vez ...
-Arrancando pitwall en http://127.0.0.1:8000</pre>
-            <p>Tarda un par de minutos. Es normal que pase un rato sin cambiar nada. Espera. Las siguientes veces tardará solo unos segundos.</p>
-            <p class="small muted">Si en tu pantalla pone <code class="mono">python</code> en vez de <code class="mono">py -3</code> en la primera línea, también es correcto.</p>
+          <li id="abrir">
+            <h3>Ábrelo desde Inicio</h3>
+            <p>Abre pitwall desde el <span class="ui">menú Inicio</span> (escribe «pitwall») o desde el acceso directo del escritorio.</p>
+            <p>Se abre en <strong>su propia ventana</strong>: no usa el navegador ni muestra ninguna ventana negra.</p>
+            <div class="callout"><p><strong>Para pararlo, cierra la ventana de pitwall.</strong> Si lo abres otra vez mientras ya está abierto, simplemente te trae la ventana al frente.</p></div>
           </li>
           <li id="usar">
             <h3>Úsalo</h3>
-            <p>El navegador se abre solo en <code class="mono">http://127.0.0.1:8000</code>. Esa dirección es tu propio ordenador, no es una página de internet. Si no se abre, escríbela tú en la barra del navegador.</p>
-            <div class="callout"><p><strong>Deja la ventana negra abierta mientras uses pitwall.</strong> Puedes minimizarla. Si la cierras, pitwall se apaga.</p></div>
             <ul>
               <li><strong>Repetición:</strong> elige el <span class="ui">Año</span> y la <span class="ui">Carrera</span>, la velocidad (1x, 10x, 30x o max) y pulsa <span class="ui">Iniciar</span>. Es ideal para probarlo sin esperar a un fin de semana de carrera. La primera vez que eliges una carrera tarda un poco más porque se descarga.</li>
               <li><strong>Directo:</strong> durante una sesión de F1, cambia a <span class="ui">Directo</span> y pulsa <span class="ui">Conectar</span>.</li>
             </ul>
+            <p class="small muted">Los avisos suenan con un pitido o con voz de radio, como prefieras. En la aplicación de escritorio no hay notificaciones del sistema.</p>
           </li>
           <li id="despues">
-            <h3>Las siguientes veces, pararlo y actualizarlo</h3>
+            <h3>Actualizar, desinstalar y tus datos</h3>
             <ul>
-              <li><strong>Volver a usarlo:</strong> doble clic en <code class="mono">iniciar.bat</code>, como la primera vez.</li>
-              <li><strong>Un truco:</strong> haz clic derecho en <code class="mono">iniciar.bat</code> y elige <span class="ui">Enviar a</span> y después <span class="ui">Escritorio (crear acceso directo)</span>. Así lo abres desde el escritorio.</li>
-              <li><strong>Pararlo:</strong> cierra la ventana negra, o pulsa <kbd>Ctrl</kbd> + <kbd>C</kbd> dentro de ella.</li>
-              <li><strong>Actualizarlo:</strong> cuando salga una versión nueva, descarga su zip, extráelo y usa la carpeta nueva. La carpeta vieja ya se puede borrar.</li>
+              <li><strong>Actualizarlo:</strong> cuando salga una versión nueva, descarga el instalador otra vez y ábrelo: se instala encima de la anterior. Si pitwall está abierto, el instalador te pedirá que lo cierres.</li>
+              <li><strong>Desinstalarlo:</strong> abre <span class="ui">Configuración</span> y entra en <span class="ui">Aplicaciones</span>, busca pitwall y elige <span class="ui">Desinstalar</span>. Tus datos se conservan.</li>
+              <li><strong>Tus datos:</strong> las carreras descargadas, las grabaciones del directo y tus preferencias están en <code class="mono">%LOCALAPPDATA%\pitwall</code>. Para encontrarla, pulsa <kbd>Windows</kbd> + <kbd>R</kbd>, pega esa ruta y pulsa Intro.</li>
             </ul>
           </li>
         </ol>
@@ -141,28 +122,40 @@ Arrancando pitwall en http://127.0.0.1:8000</pre>
 
       <section class="wrap guide-sec" id="problemas" aria-labelledby="h-problemas">
         <h2 id="h-problemas">Si algo falla</h2>
-        <p class="sub">Busca en la columna de la izquierda lo que ves en pantalla.</p>
+        <p class="sub">Busca en la columna de la izquierda lo que ves en pantalla. Esta tabla es para el instalador; si usas el zip, mira <a href="#mac-linux">la última sección</a>.</p>
         <table class="guide-table">
           <thead><tr><th scope="col">Si ves esto</th><th scope="col">Haz esto</th></tr></thead>
           <tbody>
-            <tr><td><code>Parece que has abierto iniciar.bat desde dentro del zip</code></td><td>Primero extrae el zip (<a href="#extraer">paso Extráelo</a>) y abre <code>iniciar.bat</code> desde la carpeta <code>pitwall</code> extraída.</td></tr>
-            <tr><td><span class="ui">Windows protegió su PC</span> o un aviso del antivirus</td><td>Pulsa <span class="ui">Más información</span> y luego <span class="ui">Ejecutar de todas formas</span>. Mira el <a href="#arrancar">paso Arráncalo</a>.</td></tr>
-            <tr><td><code>No se ha encontrado Python 3.11 o superior en este equipo.</code></td><td>Pulsa <kbd>S</kbd> para instalarlo. Mira <a href="#python">Si no tienes Python</a>.</td></tr>
-            <tr><td><code>El puerto 8000 esta ocupado por otro programa</code></td><td>Un «puerto» es como una puerta por donde se comunican los programas, y otro programa está usando la de pitwall. Ciérralo o reinicia el ordenador y vuelve a abrir <code>iniciar.bat</code>.</td></tr>
-            <tr><td><code>No se pudieron instalar las dependencias de Python</code></td><td>Casi siempre es internet. Comprueba la conexión y vuelve a abrir <code>iniciar.bat</code>.</td></tr>
-            <tr><td><code>pitwall ya esta funcionando</code></td><td>Todo bien: pitwall ya estaba abierto y solo se abre el navegador.</td></tr>
-            <tr><td>El navegador no se abre solo</td><td>Escribe <code>http://127.0.0.1:8000</code> en la barra de direcciones. La ventana negra debe seguir abierta.</td></tr>
+            <tr><td><span class="ui">Windows protegió su PC</span> o un aviso del antivirus</td><td>Pulsa <span class="ui">Más información</span> y luego <span class="ui">Ejecutar de todas formas</span>. Mira el paso <a href="#smartscreen">Si Windows te avisa</a>.</td></tr>
+            <tr><td>El instalador te avisa de que falta <code>Microsoft Edge WebView2</code>, o pitwall dice que no puede abrir la ventana</td><td>Instala WebView2 desde <a href="https://go.microsoft.com/fwlink/p/?LinkId=2124703" rel="noopener">este enlace de Microsoft</a> y vuelve a abrir pitwall.</td></tr>
+            <tr><td><code>No se pudo arrancar pitwall.</code></td><td>El mensaje incluye la ruta de un archivo de registro (<code>pitwall.log</code>, dentro de <code>%LOCALAPPDATA%\pitwall\logs</code>). <a href="https://github.com/Hugororo2003/pitwall/issues/new/choose" rel="noopener">Abre una incidencia</a> y pega las últimas líneas de ese archivo.</td></tr>
+            <tr><td>Abres pitwall y no aparece una ventana nueva</td><td>Todo bien: pitwall ya estaba abierto y solo te trae su ventana al frente. Búscala en la barra de tareas.</td></tr>
+            <tr><td>El instalador te pide cerrar pitwall</td><td>Cierra la ventana de pitwall (o deja que el instalador la cierre por ti) y continúa. Se hace así para poder actualizar sin errores.</td></tr>
             <tr><td><code>Hay una sesión de F1 en directo y OpenF1 bloquea las repeticiones</code></td><td>OpenF1 no deja descargar carreras nuevas mientras hay una sesión en directo. Las que ya habías visto siguen funcionando y el modo Directo también. Vuelve a probar cuando acabe la sesión.</td></tr>
+            <tr><td>Quiero saber dónde guarda pitwall mis datos, o empezar de cero</td><td>Están en <code>%LOCALAPPDATA%\pitwall</code>. Para empezar de cero, cierra pitwall y borra esa carpeta: se descargará todo de nuevo.</td></tr>
           </tbody>
         </table>
       </section>
 
       <section class="wrap guide-end" id="mac-linux" aria-labelledby="h-mac">
-        <h2 id="h-mac">macOS y Linux</h2>
-        <p>Necesitas Python 3.11 o superior. Descarga y extrae el zip, abre un terminal dentro de la carpeta <code class="mono">pitwall</code> y escribe:</p>
+        <h2 id="h-mac">macOS, Linux y el zip</h2>
+        <p>Si usas Mac o Linux, o prefieres no instalar nada, hay un zip en <a href="https://github.com/Hugororo2003/pitwall/releases/latest" rel="noopener">la última versión</a> (el archivo <code class="mono">pitwall-vX.Y.Z.zip</code>, no <span class="ui">Source code</span>). Necesitas Python 3.11 o superior. Extrae el zip, abre un terminal dentro de la carpeta <code class="mono">pitwall</code> y escribe:</p>
         <pre class="console" tabindex="0">chmod +x iniciar.sh
 ./iniciar.sh</pre>
-        <p class="small muted">El primer comando (<code class="mono">chmod +x</code>) solo hace falta la primera vez: da permiso al archivo para ejecutarse.</p>
+        <p class="small muted">El primer comando (<code class="mono">chmod +x</code>) solo hace falta la primera vez: da permiso al archivo para ejecutarse. La primera vez tarda un par de minutos en preparar todo y se abre en tu navegador, en <code class="mono">http://127.0.0.1:8000</code>. Para pararlo, pulsa <kbd>Ctrl</kbd> + <kbd>C</kbd> en el terminal.</p>
+        <p>En Windows, el zip se usa con <code class="mono">iniciar.bat</code>: extráelo entero (clic derecho &gt; <span class="ui">Extraer todo…</span>, no lo abras desde dentro del zip) y haz doble clic en ese archivo. Deja abierta la ventana negra mientras uses pitwall.</p>
+        <h3>Si algo falla con el zip</h3>
+        <table class="guide-table">
+          <thead><tr><th scope="col">Si ves esto</th><th scope="col">Haz esto</th></tr></thead>
+          <tbody>
+            <tr><td><code>Parece que has abierto iniciar.bat desde dentro del zip</code></td><td>Primero extrae el zip y abre <code>iniciar.bat</code> desde la carpeta <code>pitwall</code> extraída.</td></tr>
+            <tr><td><code>No se ha encontrado Python 3.11 o superior en este equipo.</code></td><td>Pulsa <kbd>S</kbd> para instalarlo, o descárgalo de <a href="https://www.python.org/downloads/" rel="noopener">python.org/downloads</a> marcando la casilla <span class="ui">Add python.exe to PATH</span>. Después cierra la ventana y vuelve a abrir <code>iniciar.bat</code>.</td></tr>
+            <tr><td><code>El puerto 8000 esta ocupado por otro programa</code></td><td>Un «puerto» es como una puerta por donde se comunican los programas, y otro programa está usando la de pitwall. Ciérralo o reinicia el ordenador y vuelve a abrir el lanzador.</td></tr>
+            <tr><td><code>No se pudieron instalar las dependencias de Python</code></td><td>Casi siempre es internet. Comprueba la conexión y vuelve a abrir el lanzador.</td></tr>
+            <tr><td><code>pitwall ya esta funcionando</code></td><td>Todo bien: pitwall ya estaba abierto y solo se abre el navegador.</td></tr>
+            <tr><td>El navegador no se abre solo</td><td>Escribe <code>http://127.0.0.1:8000</code> en la barra de direcciones. La ventana del lanzador debe seguir abierta.</td></tr>
+          </tbody>
+        </table>
         <p><strong>¿Sigue sin funcionar?</strong> <a href="https://github.com/Hugororo2003/pitwall/issues/new/choose" rel="noopener">Abre una incidencia</a> y cuéntanos qué ves en pantalla.</p>
       </section>
     </main>

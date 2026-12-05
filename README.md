@@ -5,7 +5,7 @@
 Tu ingeniero de carrera de F1, en tu PC: tiempos en directo y avisos de estrategia.
 
 - **Demo:** [pitwall-f1-es.vercel.app](https://pitwall-f1-es.vercel.app)
-- **Descargar:** [última release](https://github.com/Hugororo2003/pitwall/releases/latest)
+- **Descargar para Windows:** [pitwall-setup.exe](https://github.com/Hugororo2003/pitwall/releases/latest/download/pitwall-setup.exe) (todas las versiones en la [última release](https://github.com/Hugororo2003/pitwall/releases/latest))
 - **Vídeo:** [pitwall en 54 segundos](https://pitwall-f1-es.vercel.app/#video)
 
 ![Panel de pitwall](docs/panel.png)
@@ -22,36 +22,49 @@ Tu ingeniero de carrera de F1, en tu PC: tiempos en directo y avisos de estrateg
   - **Caída del neumático:** tus vueltas empiezan a empeorar.
   - **Lluvia:** cambios en la pista que cambian la estrategia.
   - **Dirección de carrera:** banderas, sanciones e incidentes.
-- **Avisos con notificación del navegador, sonido o voz de radio** (es-ES), como prefieras.
+- **Avisos con sonido o voz de radio** (es-ES), como prefieras. Las notificaciones del navegador solo están disponibles al usar pitwall en el navegador (no en la aplicación de escritorio).
 
 ## Instalación
 
-Solo necesitas **Python 3.11 o superior** (si no lo tienes, en Windows el lanzador te ofrece instalarlo).
-
 **¿Es tu primera vez?** Sigue la [guía paso a paso](https://pitwall-f1-es.vercel.app/instalar.html).
 
-### Windows
+### Windows (recomendado)
 
-1. Descarga `pitwall-<versión>.zip` de la [última versión](https://github.com/Hugororo2003/pitwall/releases/latest).
-2. Descomprímelo (clic derecho > Extraer todo). No lo abras desde dentro del zip.
-3. Haz doble clic en **`iniciar.bat`**. Se abrirá el panel en tu navegador.
+1. Descarga [`pitwall-setup.exe`](https://github.com/Hugororo2003/pitwall/releases/latest/download/pitwall-setup.exe) (el enlace siempre apunta a la última versión; el resto de versiones están en la [página de releases](https://github.com/Hugororo2003/pitwall/releases/latest)).
+2. Haz doble clic y sigue el asistente. Se instala solo para tu usuario en `%LOCALAPPDATA%\Programs\pitwall`, sin permisos de administrador y sin necesidad de tener Python. Crea una entrada en el menú Inicio y, si dejas marcada la casilla, un acceso directo en el escritorio.
+3. Abre **pitwall** desde el menú Inicio o el escritorio. Se abre en su propia ventana (sin navegador ni ventana negra).
 
-Si aparece «Windows protegió su PC», pulsa «Más información» > «Ejecutar de todas formas». Deja abierta la ventana negra mientras uses pitwall: si la cierras, se apaga.
+Requisitos: Windows 10 u 11 de 64 bits y Microsoft Edge WebView2, que ya viene en Windows 11 y en Windows 10 actualizado. Si falta, el instalador te avisa y te enlaza la [descarga](https://go.microsoft.com/fwlink/p/?LinkId=2124703).
 
-### macOS y Linux
+Como el instalador no está firmado, Windows puede mostrar «Windows protegió su PC»: pulsa «Más información» > «Ejecutar de todas formas».
 
-1. Descarga y descomprime el zip de la [última versión](https://github.com/Hugororo2003/pitwall/releases/latest).
-2. Abre una terminal en la carpeta `pitwall` y ejecuta `./iniciar.sh`.
+- **Actualizar:** ejecuta el instalador nuevo encima del anterior. Si pitwall está abierto, te pedirá cerrarlo.
+- **Desinstalar:** Configuración > Aplicaciones. Tus datos se conservan.
+- **Tus datos:** carreras descargadas (caché), grabaciones del directo, preferencias y el registro (`logs\pitwall.log`) están en `%LOCALAPPDATA%\pitwall\`.
+- **Cómo pararlo:** cierra la ventana. Si abres pitwall estando ya abierto, solo trae la ventana al frente.
 
-### Qué pasa la primera vez
+### macOS, Linux y el zip (alternativa avanzada)
 
-El lanzador crea un entorno virtual (`.venv`) e instala las dependencias de Python. Tarda **un par de minutos** y necesita internet. Las veces siguientes arranca en segundos. Cuando el servidor está listo, abre el panel en **http://127.0.0.1:8000**.
+Aquí solo necesitas **Python 3.11 o superior** (en Windows el lanzador te ofrece instalarlo). El paquete para Linux llegará más adelante.
 
-### Cómo pararlo
+1. Descarga `pitwall-<versión>.zip` de la [última versión](https://github.com/Hugororo2003/pitwall/releases/latest) y descomprímelo (en Windows: clic derecho > Extraer todo; no lo abras desde dentro del zip).
+2. En Windows, haz doble clic en **`iniciar.bat`**. En macOS o Linux, abre una terminal en la carpeta `pitwall` y ejecuta `./iniciar.sh`.
+3. Se abrirá el panel en tu navegador, en **http://127.0.0.1:8000**.
 
-Pulsa `Ctrl+C` en la ventana del lanzador o simplemente ciérrala.
+**Qué pasa la primera vez:** el lanzador crea un entorno virtual (`.venv`) e instala las dependencias de Python. Tarda **un par de minutos** y necesita internet. Las veces siguientes arranca en segundos.
+
+**Cómo pararlo:** pulsa `Ctrl+C` en la ventana del lanzador o simplemente ciérrala. En Windows, deja abierta la ventana negra mientras uses pitwall.
 
 ### Si algo falla
+
+Con el instalador de Windows:
+
+- **Windows protege el equipo (SmartScreen) o el antivirus avisa:** pulsa «Más información» > «Ejecutar de todas formas». El instalador no está firmado digitalmente.
+- **El instalador avisa de WebView2, o «No se pudo abrir la ventana de pitwall»:** instala [Microsoft Edge WebView2 Runtime](https://go.microsoft.com/fwlink/p/?LinkId=2124703) y vuelve a abrir pitwall.
+- **«No se pudo arrancar pitwall.»:** el mensaje indica la ruta del registro (`%LOCALAPPDATA%\pitwall\logs\pitwall.log`). Abre una [incidencia](https://github.com/Hugororo2003/pitwall/issues/new/choose) con las últimas líneas.
+- **Abres pitwall y no sale otra ventana:** ya estaba abierto; solo se trae la ventana al frente.
+
+Con el zip (`iniciar.bat` / `iniciar.sh`):
 
 - **«No se encontró Python»:** instálalo desde [python.org](https://www.python.org/downloads/) marcando «Add python.exe to PATH» (en Windows, `iniciar.bat` puede instalarlo por ti con winget; después ciérralo y ábrelo de nuevo).
 - **«El puerto 8000 está ocupado»:** hay otro programa usando ese puerto. Ciérralo y vuelve a ejecutar el lanzador. Si es el propio pitwall, el lanzador solo abre el navegador.
@@ -74,6 +87,8 @@ cd ..
 
 .venv\Scripts\python -m backend.server                    # en macOS/Linux: .venv/bin/python -m backend.server
 ```
+
+Para probar la ventana de escritorio sin empaquetar: `.venv\Scripts\python pitwall.py`.
 
 Requisitos: Python 3.11 o superior y Node.js 22.19 o superior (solo para compilar el panel). Para desarrollar con recarga en caliente y los tests, mira la sección [Desarrollo](#desarrollo).
 
@@ -118,7 +133,7 @@ El pipeline va de los datos brutos al panel:
 4. **Alertas** (`backend/alerts/`): decide qué merece un aviso, con prioridad, cooldowns y filtro de favoritos.
 5. **Panel** (`backend/server/` y `web/`): el servidor FastAPI envía el estado por WebSocket a un panel en TypeScript con Vite.
 
-Las demás piezas: `backend/tools/` (exportar una carrera como demo estática) y `backend/tests/` (tests y datos de prueba).
+Las demás piezas: `backend/tools/` (exportar una carrera como demo estática), `backend/tests/` (tests y datos de prueba) y la aplicación de escritorio: `pitwall.py` (punto de entrada), `backend/desktop.py` (ventana propia con pywebview, instancia única y registro), `backend/paths.py` (carpetas de datos y registro) y `backend/version.py` (versión). `packaging/` contiene los scripts que generan el ejecutable y el instalador.
 
 ## Desarrollo
 
@@ -146,10 +161,19 @@ python -m backend.tools.export_demo --year 2024 --country Canada
 
 `export_demo` genera `web/public/demo/<año>-<país>.json` por defecto (`--out` para cambiar la ruta).
 
+Empaquetado para Windows (ejecutable con PyInstaller e instalador con Inno Setup 6):
+
+```bash
+.venv\Scripts\python -m pip install -r requirements-build.txt
+.venv\Scripts\python packaging\build_exe.py
+winget install JRSoftware.InnoSetup          # solo la primera vez
+.venv\Scripts\python packaging\build_installer.py
+```
+
 CI y releases (GitHub Actions):
 
 - **CI** (`.github/workflows/ci.yml`): en cada push y pull request ejecuta los tests de Python y compila el panel y la demo.
-- **Release** (`.github/workflows/release.yml`): al subir una etiqueta `v*` compila el panel (Node 22, `npm run build`), empaqueta `pitwall-<etiqueta>.zip` (carpeta `pitwall/` con backend, `web/dist`, `requirements.txt` y los lanzadores) y crea la release de GitHub.
+- **Release** (`.github/workflows/release.yml`): al subir una etiqueta `v*` compila el panel (Node 22, `npm run build`), construye `pitwall-<etiqueta>.zip` (carpeta `pitwall/` con backend, `web/dist`, `requirements.txt` y los lanzadores) y el instalador `pitwall-setup.exe`, y crea la release de GitHub con ambos.
 
 ## Limitaciones conocidas
 
@@ -158,6 +182,9 @@ CI y releases (GitHub Actions):
 - Los datos de telemetría del coche (`CarData`) y la posición GPS (`Position`) requieren F1 TV, así que no se usan.
 - Al entrar a mitad de sesión solo se recupera el estado actual: el historial de vueltas no está disponible y los números de vuelta de las paradas anteriores aparecen como desconocidos.
 - Algunos avisos todavía se están calibrando.
+- El instalador de Windows no está firmado: SmartScreen y algunos antivirus avisan la primera vez.
+- El instalador solo existe para Windows 10/11 de 64 bits y necesita Microsoft Edge WebView2. Para macOS y Linux se usa el zip (el paquete de Linux llegará más adelante).
+- En la aplicación de escritorio no hay notificaciones del sistema (solo sonido y voz de radio); las notificaciones funcionan en el navegador.
 
 ## Aviso legal
 
@@ -166,6 +193,8 @@ Proyecto personal no oficial, sin relación con la Formula 1, la FIA ni sus equi
 ## Créditos
 
 El vídeo de presentación usa la música «Misuse», de Kevin MacLeod ([incompetech.com](https://incompetech.com)), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Se usa un fragmento editado. Los efectos de sonido son de [Pixabay](https://pixabay.com) ([licencia de contenido de Pixabay](https://pixabay.com/service/license-summary/)).
+
+El instalador incluye componentes de código abierto (Python, FastAPI, uvicorn, httpx, websockets, pywebview); consulta `THIRD-PARTY-NOTICES.txt`.
 
 ## Licencia
 
@@ -181,4 +210,4 @@ El vídeo de presentación usa la música «Misuse», de Kevin MacLeod ([incompe
 
 ## In English
 
-pitwall is a personal, local race engineer for Formula 1. It replays past sessions or follows the official live timing feed, rebuilds the race lap by lap, and raises strategy alerts such as pit windows, undercut threats and cheap stops. Everything runs on your own PC behind a small web panel at http://127.0.0.1:8000. It is an unofficial personal project, not affiliated with Formula 1 or the FIA, and is licensed under MIT. F1 and OpenF1 data are for personal, non-commercial use only.
+pitwall is a personal, local race engineer for Formula 1. It replays past sessions or follows the official live timing feed, rebuilds the race lap by lap, and raises strategy alerts such as pit windows, undercut threats and cheap stops. On Windows 10/11 (64-bit) just download and run [`pitwall-setup.exe`](https://github.com/Hugororo2003/pitwall/releases/latest/download/pitwall-setup.exe): it installs per user (no admin rights, no Python needed) and opens pitwall in its own window (it requires Microsoft Edge WebView2, already included in Windows 11 and up-to-date Windows 10; the installer is unsigned, so SmartScreen may warn). On macOS and Linux, use the zip from the releases page and run `./iniciar.sh`; the panel then opens in your browser at http://127.0.0.1:8000. Everything runs on your own PC. It is an unofficial personal project, not affiliated with Formula 1 or the FIA, and is licensed under MIT. F1 and OpenF1 data are for personal, non-commercial use only.

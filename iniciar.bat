@@ -44,6 +44,9 @@ if defined PY goto :python_ok
 
 echo No se ha encontrado Python 3.11 o superior en este equipo.
 echo.
+echo Consejo: el instalador de Windows no necesita Python. Descargalo aqui:
+echo https://github.com/Hugororo2003/pitwall/releases/latest/download/pitwall-setup.exe
+echo.
 where winget >nul 2>&1
 if errorlevel 1 goto :python_manual
 echo Puedo instalarlo ahora mismo con winget (el instalador oficial de Windows).

@@ -66,8 +66,9 @@
           <p class="lead rise" style="--i:2">Tiempos en directo y avisos de estrategia mientras ves la carrera. Te dice cuándo parar, quién te amenaza y cuándo se te va el neumático, sin que tengas que mirar todas las columnas.</p>
           <div class="cta rise" style="--i:3">
             <a class="btn btn-primary" href="/app.html">Ver demo</a>
-            <a class="btn btn-ghost" href="https://github.com/Hugororo2003/pitwall" rel="noopener">Descárgalo en GitHub</a>
+            <a class="btn btn-ghost" href="https://github.com/Hugororo2003/pitwall/releases/latest/download/pitwall-setup.exe" rel="noopener">Descargar para Windows</a>
           </div>
+          <p class="mono small muted hero-note rise" style="--i:4">Windows 10/11 · gratis · sin Python ni cuentas</p>
           <p class="mono small muted hero-note rise" style="--i:4">Datos reales del GP de Canadá 2024, en bucle.</p>
         </div>
 
@@ -248,7 +249,7 @@
             <div><h3>Modo replay</h3><p>Reproduce carreras pasadas a 1x, 10x, 30x o a máxima velocidad. Ideal para probarlo sin esperar a un fin de semana de carrera.</p></div>
           </article>
         </div>
-        <p class="small muted notes">Los avisos llegan como notificación del navegador, sonido o voz de radio, como tú prefieras.</p>
+        <p class="small muted notes">Los avisos llegan con sonido o voz de radio, como tú prefieras. En el navegador (la demo) también como notificación.</p>
       </section>
 
       <section class="wrap sec" id="como-funciona" aria-labelledby="h-como">
@@ -276,7 +277,7 @@
             </li>
             <li style="--k:4">
               <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9h6M7 12.5h10"/></svg></span>
-              <b>Panel</b><span class="t">Te llega por WebSocket al navegador.</span>
+              <b>Panel</b><span class="t">Te llega por WebSocket a la ventana de pitwall.</span>
             </li>
           </ol>
         </div>
@@ -305,24 +306,27 @@
 
       <section class="wrap sec" id="usalo" aria-labelledby="h-usalo">
         <h2 id="h-usalo"><span class="num mono">06</span> Úsalo en tu PC</h2>
-        <p class="sub">Tres pasos y lo tienes funcionando en tu máquina, sin cuentas ni claves.</p>
+        <p class="sub">Tres pasos y lo tienes funcionando en tu máquina, sin Python, sin cuentas ni claves.</p>
         <ol class="steps">
           <li>
             <h3>Descárgalo</h3>
-            <p>Baja el zip de la <a href="https://github.com/Hugororo2003/pitwall/releases/latest" rel="noopener">última versión</a> y descomprímelo (clic derecho &gt; Extraer todo).</p>
-            <p class="small muted">¿Prefieres el código fuente? Clónalo (para compilar el panel necesitas Node.js 22):</p>
-            <div class="code"><pre class="mono" tabindex="0"><code>git clone https://github.com/Hugororo2003/pitwall.git</code></pre></div>
+            <p>Baja el <a href="https://github.com/Hugororo2003/pitwall/releases/latest/download/pitwall-setup.exe" rel="noopener">instalador para Windows</a> (<code class="mono">pitwall-setup.exe</code>). Funciona en Windows 10 y 11 de 64 bits.</p>
           </li>
           <li>
-            <h3>Ejecútalo</h3>
-            <p>En Windows haz doble clic en <code class="mono">iniciar.bat</code>. Si Windows te avisa, pulsa «Más información» &gt; «Ejecutar de todas formas». En macOS o Linux, desde la carpeta <code class="mono">pitwall</code>:</p>
-            <div class="code"><pre class="mono" tabindex="0"><code>./iniciar.sh</code></pre></div>
+            <h3>Instálalo</h3>
+            <p>Haz doble clic en el archivo y sigue el asistente: no necesita permisos de administrador. Si Windows muestra «Windows protegió su PC», pulsa «Más información» &gt; «Ejecutar de todas formas» (pitwall es un proyecto personal sin firma digital).</p>
           </li>
           <li>
             <h3>Ábrelo</h3>
-            <p>Se abre solo en <code class="mono">http://127.0.0.1:8000</code>. La primera vez tarda un par de minutos. Solo necesitas Python 3.11 o superior.</p>
+            <p>Abre pitwall desde el menú Inicio o desde el acceso directo del escritorio. Se abre en su propia ventana, sin navegador ni ventana negra. La primera vez que eliges una carrera se descarga, así que tarda un poco más.</p>
           </li>
         </ol>
+        <div class="mac-note">
+          <p><strong>¿Usas macOS o Linux, o prefieres el código?</strong> Baja el zip de la <a href="https://github.com/Hugororo2003/pitwall/releases/latest" rel="noopener">última versión</a>, descomprímelo y, desde la carpeta <code class="mono">pitwall</code> (necesitas Python 3.11 o superior), ejecuta:</p>
+          <div class="code"><pre class="mono" tabindex="0"><code>./iniciar.sh</code></pre></div>
+          <p class="small muted">Se abre en tu navegador, en <code class="mono">http://127.0.0.1:8000</code>. ¿Prefieres el código fuente? Clónalo (para compilar el panel necesitas Node.js 22):</p>
+          <div class="code"><pre class="mono" tabindex="0"><code>git clone https://github.com/Hugororo2003/pitwall.git</code></pre></div>
+        </div>
         <p class="small muted">¿Primera vez o algo falla? <a href="/instalar.html">Guía de instalación paso a paso</a>.</p>
       </section>
     </main>

@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as { version: string };
 
 // Dev server on :5173; the Python backend (python -m backend.server) listens on 127.0.0.1:8000.
-// En el build real el zip no lleva /media (pesa ~7 MB y solo sirve a la web): el vídeo apunta a la web pública.
+// En el build real ni el zip ni el instalador llevan /media (pesa ~7 MB y solo sirve a la web): el vídeo apunta a la web pública.
 const WEB = 'https://pitwall-f1-es.vercel.app';
 
 export default defineConfig(({ mode }) => ({

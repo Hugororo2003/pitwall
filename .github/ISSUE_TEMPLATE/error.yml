@@ -1,5 +1,5 @@
 name: Informar de un error
-description: Algo no funciona como debería en el panel, la consola o los lanzadores.
+description: Algo no funciona como debería en la aplicación de escritorio, el panel, la consola o los lanzadores.
 title: "[Error]: "
 labels: ["bug"]
 body:
@@ -20,7 +20,7 @@ body:
       label: Pasos para reproducirlo
       description: Qué hiciste, en orden, desde que abriste pitwall.
       placeholder: |
-        1. Abrí el panel en http://127.0.0.1:8000
+        1. Abrí pitwall desde el menú Inicio (o con iniciar.bat / iniciar.sh)…
         2. Elegí 2024 · Canadá
         3. Pulsé Iniciar
     validations:
@@ -42,8 +42,20 @@ body:
     id: version
     attributes:
       label: Versión de pitwall
-      description: La que aparece en el nombre del zip (pitwall-<versión>.zip) o en web/package.json.
-      placeholder: 0.1.1
+      description: La que aparece en la ayuda del panel (botón «?») o en Configuración → Aplicaciones → pitwall; si usas el zip, en su nombre.
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: instalacion
+    attributes:
+      label: ¿Cómo usas pitwall?
+      options:
+        - Instalador de Windows (pitwall-setup.exe)
+        - Zip con iniciar.bat
+        - Zip con iniciar.sh (macOS o Linux)
+        - Desde el código fuente
+        - Demo web
     validations:
       required: true
   - type: dropdown
@@ -60,4 +72,4 @@ body:
     id: extra
     attributes:
       label: Información adicional
-      description: Capturas, mensajes de la consola o de la terminal del lanzador, navegador usado...
+      description: "Capturas y registro del error: con el instalador, el archivo %LOCALAPPDATA%\\pitwall\\logs\\pitwall.log; con el zip, los mensajes de la terminal. Indica también el navegador si usas el panel web."

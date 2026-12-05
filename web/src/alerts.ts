@@ -6,6 +6,8 @@ const TYPE_LABEL: Record<string, string> = {
   ventana_parada: 'Ventana de parada', undercut: 'Undercut', parada_barata: 'Parada barata', diferencia: 'Diferencia',
   neumatico: 'Neumático', meteo: 'Meteo', direccion_carrera: 'Dirección de carrera', pista: 'Pista',
 };
+// La app de escritorio (ventana propia) abre /app.html?desktop: allí no funcionan las notificaciones del navegador.
+const DESKTOP = new URLSearchParams(location.search).has('desktop');
 const PREFS_KEY = 'f1panel.alerts.prefs';
 const MAX_ANNOUNCE = 3; // at most this many new alerts are notified/spoken per snapshot (max-speed replays)
 
@@ -83,7 +85,7 @@ function speak(text: string): void {
 }
 
 function notifyBrowser(a: AlertItem): void {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  if (DESKTOP || !('Notification' in window) || Notification.permission !== 'granted') return;
   try {
     new Notification(`F1 · V${a.lap} · ${a.priority.toUpperCase()}`, { body: a.text, tag: a.id });
   } catch {
@@ -129,7 +131,9 @@ function renderControls(): void {
   el<HTMLInputElement>('alerts-sound').checked = prefs.sound;
   el<HTMLInputElement>('alerts-voice').checked = prefs.voice;
   const btn = el<HTMLButtonElement>('alerts-notify');
-  if (!('Notification' in window)) {
+  if (DESKTOP) {
+    btn.hidden = true;
+  } else if (!('Notification' in window)) {
     btn.textContent = 'Notificaciones no disponibles';
     btn.disabled = true;
   } else if (Notification.permission === 'denied') {
@@ -187,7 +191,7 @@ export function initAlerts(favs: () => Set<string>): void {
   });
   el<HTMLButtonElement>('alerts-notify').addEventListener('click', () => {
     void (async () => {
-      if (!('Notification' in window)) return;
+      if (DESKTOP || !('Notification' in window)) return;
       if (Notification.permission === 'default') {
         const result = await Notification.requestPermission();
         prefs.notify = result === 'granted';

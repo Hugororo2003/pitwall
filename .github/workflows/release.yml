@@ -9,7 +9,60 @@ permissions:
   contents: write
 
 jobs:
+  instalador:
+    name: Instalador (Windows)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar que la etiqueta coincide con las versiones
+        run: |
+          $etiqueta = "$env:GITHUB_REF_NAME".TrimStart("v")
+          $py = (Select-String -Path backend/version.py -Pattern '__version__\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $web = (Get-Content web/package.json -Raw | ConvertFrom-Json).version
+          if ($etiqueta -ne $py) { throw "La etiqueta ($etiqueta) no coincide con backend/version.py ($py)" }
+          if ($etiqueta -ne $web) { throw "La etiqueta ($etiqueta) no coincide con web/package.json ($web)" }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Instalar dependencias de Python
+        run: pip install -r requirements-build.txt
+
+      - name: Instalar dependencias del panel web
+        working-directory: web
+        run: npm ci
+
+      - name: Construir el instalador
+        run: python packaging/build_installer.py
+
+      - name: Copiar con el nombre estable pitwall-setup.exe
+        run: |
+          $origen = Get-ChildItem build/instalador/pitwall-setup-*.exe | Select-Object -First 1
+          if (-not $origen) { throw "No se generó el instalador" }
+          Copy-Item $origen.FullName "pitwall-setup.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pitwall-setup
+          path: pitwall-setup.exe
+          retention-days: 1
+          if-no-files-found: error
+
   release:
+    needs: instalador
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +99,20 @@ jobs:
           cd "$STAGE"
           zip -r -q "$GITHUB_WORKSPACE/pitwall-$GITHUB_REF_NAME.zip" pitwall
 
+      - name: Descargar el instalador de Windows
+        uses: actions/download-artifact@v4
+        with:
+          name: pitwall-setup
+          path: instalador
+
       - name: Crear la release de GitHub
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" pitwall-*.zip --title "pitwall $GITHUB_REF_NAME" --generate-notes --notes "**¿Primera vez?** Descarga \`pitwall-$GITHUB_REF_NAME.zip\` (no «Source code») y sigue la [guía de instalación paso a paso](https://pitwall-f1-es.vercel.app/instalar.html)."
+        run: |
+          gh release create "$GITHUB_REF_NAME" instalador/pitwall-setup.exe pitwall-*.zip \
+            --title "pitwall $GITHUB_REF_NAME" --generate-notes \
+            --notes "**Windows:** descarga \`pitwall-setup.exe\`, ábrelo y sigue el asistente. Si Windows muestra «Windows protegió su PC», pulsa «Más información» → «Ejecutar de todas formas».
+
+          **macOS / Linux:** descarga \`pitwall-$GITHUB_REF_NAME.zip\` (no «Source code»).
+
+          ¿Dudas? Sigue la [guía de instalación paso a paso](https://pitwall-f1-es.vercel.app/instalar.html)."
