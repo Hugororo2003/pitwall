@@ -11,3 +11,5 @@ data/live_recordings/
 
 # Claude Code local settings
 .claude/
+data/logs/
+data/webview/

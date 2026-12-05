@@ -6,11 +6,16 @@ import contextlib
 import socket
 import sys
 import threading
+import warnings
 from typing import Any, Callable, Iterator, Optional
 
 import uvicorn
 
 DEFAULT_PORTS = (8000, 8765, 8766, 8767, 8768)
+
+# uvicorn warns that its legacy `websockets` impl will change; harmless here, but it would land in
+# the user's console/log on every start.
+warnings.filterwarnings("ignore", message=r".*`websockets` implementation is deprecated.*")
 
 
 def loop_factory() -> Optional[Callable[[], asyncio.AbstractEventLoop]]:
