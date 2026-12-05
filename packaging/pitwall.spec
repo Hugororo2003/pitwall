@@ -6,15 +6,19 @@ from pathlib import Path
 
 from PyInstaller.utils.hooks import (
     collect_all, collect_data_files, collect_submodules)
-from PyInstaller.utils.win32.versioninfo import (
-    FixedFileInfo, StringFileInfo, StringStruct, StringTable, VarFileInfo, VarStruct, VSVersionInfo)
+
+IS_WIN = sys.platform == "win32"
+if IS_WIN:
+    from PyInstaller.utils.win32.versioninfo import (
+        FixedFileInfo, StringFileInfo, StringStruct, StringTable, VarFileInfo, VarStruct,
+        VSVersionInfo)
 
 ROOT = Path(SPECPATH).parent
 sys.path.insert(0, str(ROOT))
 from backend.version import __version__  # noqa: E402
 
 
-def make_version_info(version: str) -> VSVersionInfo:
+def make_version_info(version: str):
     nums = [int(p) for p in version.split(".")[:3] if p.isdigit()]
     nums += [0] * (4 - len(nums))
     tup = tuple(nums[:4])
@@ -38,9 +42,12 @@ def make_version_info(version: str) -> VSVersionInfo:
 
 
 # The version resource is read from a file; generate it under build/.
-version_file = ROOT / "build" / "_version_info.txt"
-version_file.parent.mkdir(parents=True, exist_ok=True)
-version_file.write_text(str(make_version_info(__version__)), encoding="utf-8")
+# Windows only: Linux has no version resource and no .ico.
+version_file = None
+if IS_WIN:
+    version_file = ROOT / "build" / "_version_info.txt"
+    version_file.parent.mkdir(parents=True, exist_ok=True)
+    version_file.write_text(str(make_version_info(__version__)), encoding="utf-8")
 
 # Panel: only the built app is needed; the promo media is large and unused by the app.
 datas = []
@@ -55,13 +62,18 @@ hiddenimports += collect_submodules("uvicorn")
 hiddenimports += collect_submodules("websockets")
 hiddenimports += collect_submodules("backend")
 
-wv_datas, wv_binaries, wv_hidden = collect_all("webview")
-datas += wv_datas + collect_data_files("certifi")
-binaries += wv_binaries
-hiddenimports += wv_hidden
+datas += collect_data_files("certifi")
+if IS_WIN:
+    # pywebview window (Windows only); Linux opens the system browser instead.
+    wv_datas, wv_binaries, wv_hidden = collect_all("webview")
+    datas += wv_datas
+    binaries += wv_binaries
+    hiddenimports += wv_hidden
 
 excludes = ["watchfiles", "uvloop", "PyQt5", "PyQt6", "PySide2", "PySide6", "tkinter", "pytest",
             "backend.tests", "backend.tools", "matplotlib", "numpy"]
+if not IS_WIN:
+    excludes += ["webview", "clr", "pythonnet", "gi"]
 
 a = Analysis(
     [str(ROOT / "pitwall.py")],
@@ -81,7 +93,7 @@ exe = EXE(
     name="pitwall",
     console=False,
     upx=False,
-    icon=str(Path(SPECPATH) / "pitwall.ico"),
-    version=str(version_file),
+    icon=str(Path(SPECPATH) / "pitwall.ico") if IS_WIN else None,
+    version=str(version_file) if IS_WIN else None,
 )
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="pitwall")

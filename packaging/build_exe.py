@@ -1,4 +1,4 @@
-"""Build the desktop app: web panel + PyInstaller onedir -> build/dist/pitwall/pitwall.exe.
+"""Build the desktop app: web panel + PyInstaller onedir -> build/dist/pitwall/pitwall.exe (Linux: build/linux/dist/pitwall/pitwall).
 
 Usage: .venv/Scripts/python packaging/build_exe.py [--skip-web]
 """
@@ -10,7 +10,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUILD = ROOT / "build"
+IS_WIN = sys.platform == "win32"
+# Linux builds live in their own tree so they never clobber the Windows build/dist.
+BUILD = ROOT / "build" if IS_WIN else ROOT / "build" / "linux"
 
 
 def folder_size(path: Path) -> int:
@@ -23,7 +25,7 @@ def main() -> int:
     args = ap.parse_args()
 
     if not args.skip_web:
-        subprocess.run("npm run build", cwd=ROOT / "web", check=True, shell=True)
+        subprocess.run(["npm", "run", "build"], cwd=ROOT / "web", check=True, shell=IS_WIN)
     if not (ROOT / "web" / "dist" / "app.html").is_file():
         print("web/dist/app.html not found; run without --skip-web", file=sys.stderr)
         return 1
@@ -36,7 +38,7 @@ def main() -> int:
     ], cwd=ROOT, check=True)
 
     out = BUILD / "dist" / "pitwall"
-    exe = out / "pitwall.exe"
+    exe = out / ("pitwall.exe" if IS_WIN else "pitwall")
     if not exe.is_file():
         print(f"Expected {exe} was not produced", file=sys.stderr)
         return 1
