@@ -33,3 +33,21 @@ test('en el navegador el botón de notificaciones sigue', async ({ page }) => {
   await page.locator('#help-close').click();
   await expect(page.locator('#alerts-notify')).toBeVisible();
 });
+
+const DEB = 'https://github.com/Hugororo2003/pitwall/releases/latest/download/pitwall-linux-amd64.deb';
+
+test('Linux: la landing y la guía enlazan el .deb y explican cómo instalarlo', async ({ page }) => {
+  await page.goto('/');
+  for (const scope of ['#top', '#usalo']) {
+    const link = page.locator(scope).locator(`a[href="${DEB}"]`).first();
+    await expect(link, scope).toBeAttached();
+    await expect(link, scope).toHaveAttribute('rel', /noopener/);
+  }
+  await page.goto('/instalar.html');
+  const section = page.locator('#mac-linux');
+  await expect(section.locator('#linux')).toBeVisible();
+  await expect(section.locator('#macos')).toBeVisible();
+  await expect(section.locator(`a[href="${DEB}"]`).first()).toBeVisible();
+  await expect(section).toContainText('sudo apt install ./pitwall-linux-amd64.deb');
+  await expect(section).toContainText('./iniciar.sh');
+});

@@ -61,8 +61,58 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  paquete-linux:
+    name: Paquete (Linux .deb)
+    # 22.04 fija la base de glibc (>= 2.35) que declara el paquete
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar que la etiqueta coincide con las versiones
+        run: |
+          ETIQUETA="${GITHUB_REF_NAME#v}"
+          PY=$(sed -n 's/^__version__ *= *"\([^"]*\)".*/\1/p' backend/version.py)
+          WEB=$(python3 -c 'import json; print(json.load(open("web/package.json"))["version"])')
+          [ "$ETIQUETA" = "$PY" ] || { echo "La etiqueta ($ETIQUETA) no coincide con backend/version.py ($PY)"; exit 1; }
+          [ "$ETIQUETA" = "$WEB" ] || { echo "La etiqueta ($ETIQUETA) no coincide con web/package.json ($WEB)"; exit 1; }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Instalar dependencias de Python
+        run: pip install -r requirements-build.txt
+
+      - name: Instalar dependencias del panel web
+        working-directory: web
+        run: npm ci
+
+      - name: Construir el paquete .deb
+        run: python packaging/build_deb.py
+
+      - name: Copiar con el nombre estable pitwall-linux-amd64.deb
+        run: |
+          ORIGEN=$(ls build/linux/paquetes/pitwall_*_amd64.deb | head -n 1)
+          [ -n "$ORIGEN" ] || { echo "No se generó el paquete"; exit 1; }
+          cp "$ORIGEN" pitwall-linux-amd64.deb
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pitwall-deb
+          path: pitwall-linux-amd64.deb
+          retention-days: 1
+          if-no-files-found: error
+
   release:
-    needs: instalador
+    needs: [instalador, paquete-linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -105,14 +155,22 @@ jobs:
           name: pitwall-setup
           path: instalador
 
+      - name: Descargar el paquete de Linux
+        uses: actions/download-artifact@v4
+        with:
+          name: pitwall-deb
+          path: paquete-linux
+
       - name: Crear la release de GitHub
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" instalador/pitwall-setup.exe pitwall-*.zip \
+          gh release create "$GITHUB_REF_NAME" instalador/pitwall-setup.exe paquete-linux/pitwall-linux-amd64.deb pitwall-*.zip \
             --title "pitwall $GITHUB_REF_NAME" --generate-notes \
             --notes "**Windows:** descarga \`pitwall-setup.exe\`, ábrelo y sigue el asistente. Si Windows muestra «Windows protegió su PC», pulsa «Más información» → «Ejecutar de todas formas».
 
-          **macOS / Linux:** descarga \`pitwall-$GITHUB_REF_NAME.zip\` (no «Source code»).
+          **Linux (Ubuntu 22.04+, Debian 12+, Mint 21+):** descarga **\`pitwall-linux-amd64.deb\`** y ábrelo con doble clic (o \`sudo apt install ./pitwall-linux-amd64.deb\`). pitwall abre el panel en tu navegador.
+
+          **macOS o instalación avanzada:** descarga \`pitwall-$GITHUB_REF_NAME.zip\` (no «Source code»).
 
           ¿Dudas? Sigue la [guía de instalación paso a paso](https://pitwall-f1-es.vercel.app/instalar.html)."

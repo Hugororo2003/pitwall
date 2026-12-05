@@ -146,3 +146,78 @@ jobs:
           path: build/instalador/pitwall-setup-*.exe
           retention-days: 7
           if-no-files-found: error
+
+  paquete-linux:
+    name: Paquete (Linux .deb)
+    # 22.04 fija la base de glibc (>= 2.35) que declara el paquete
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Instalar dependencias de Python
+        run: pip install -r requirements-build.txt
+
+      - name: Instalar dependencias del panel web
+        working-directory: web
+        run: npm ci
+
+      - name: Construir el paquete .deb
+        run: python packaging/build_deb.py
+
+      - name: Instalar el paquete
+        run: sudo apt-get install -y ./build/linux/paquetes/pitwall_*_amd64.deb
+
+      - name: Prueba de humo del paquete instalado
+        env:
+          PITWALL_NO_BROWSER: "1"
+          PITWALL_NO_DIALOGS: "1"
+          PITWALL_DATA_DIR: ${{ runner.temp }}/pw
+        run: |
+          set -u
+          ESPERADA=$(sed -n 's/^__version__ *= *"\([^"]*\)".*/\1/p' backend/version.py)
+          LOG="$PITWALL_DATA_DIR/logs/pitwall.log"
+          pitwall > "$RUNNER_TEMP/pitwall-stdout.log" 2>&1 &
+          PID=$!
+          fin() {
+            kill "$PID" 2>/dev/null || true
+            if [ -f "$LOG" ]; then echo "--- pitwall.log ---"; cat "$LOG"; fi
+            echo "--- salida estándar ---"; cat "$RUNNER_TEMP/pitwall-stdout.log" || true
+          }
+          trap fin EXIT
+          for i in $(seq 1 60); do
+            [ -f "$PITWALL_DATA_DIR/server.json" ] && break
+            kill -0 "$PID" 2>/dev/null || { echo "pitwall terminó antes de arrancar"; exit 1; }
+            sleep 1
+          done
+          [ -f "$PITWALL_DATA_DIR/server.json" ] || { echo "No apareció server.json en 60 s"; exit 1; }
+          PUERTO=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["port"])' "$PITWALL_DATA_DIR/server.json")
+          echo "Servidor en el puerto $PUERTO"
+          VERSION=$(curl -fsS "http://127.0.0.1:$PUERTO/api/version" | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')
+          [ "$VERSION" = "$ESPERADA" ] || { echo "Versión $VERSION, se esperaba $ESPERADA"; exit 1; }
+          curl -fsS -o /dev/null "http://127.0.0.1:$PUERTO/app.html"
+          echo "Prueba de humo correcta (versión $ESPERADA)"
+
+      - name: Desinstalar el paquete
+        run: |
+          sudo apt-get remove -y pitwall
+          if [ -e /opt/pitwall ]; then echo "/opt/pitwall sigue existiendo"; exit 1; fi
+
+      - name: Subir el paquete
+        uses: actions/upload-artifact@v4
+        with:
+          name: pitwall-deb
+          path: build/linux/paquetes/pitwall_*_amd64.deb
+          retention-days: 7
+          if-no-files-found: error

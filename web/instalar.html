@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cómo instalar pitwall en Windows, paso a paso</title>
-    <meta name="description" content="Guía para instalar pitwall en Windows sin saber de informática: descarga el instalador, haz doble clic y ábrelo desde el menú Inicio. Qué hacer si algo falla." />
+    <title>Cómo instalar pitwall en Windows y Linux, paso a paso</title>
+    <meta name="description" content="Guía para instalar pitwall sin saber de informática: en Windows, descarga el instalador y ábrelo desde el menú Inicio; en Linux, el paquete .deb. Qué hacer si algo falla." />
     <meta name="theme-color" content="#0d0f12" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:site_name" content="pitwall" />
-    <meta property="og:title" content="Cómo instalar pitwall en Windows, paso a paso" />
-    <meta property="og:description" content="Guía sencilla para instalar pitwall en tu PC con Windows: un instalador, sin Python ni cuentas." />
+    <meta property="og:title" content="Cómo instalar pitwall en Windows y Linux, paso a paso" />
+    <meta property="og:description" content="Guía sencilla para instalar pitwall en tu PC con Windows o Linux: un instalador, sin Python ni cuentas." />
     <meta property="og:url" content="https://pitwall-f1-es.vercel.app/instalar.html" />
     <meta property="og:image" content="https://pitwall-f1-es.vercel.app/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -27,6 +27,7 @@
           <a href="/">Inicio</a>
           <a href="/app.html">Demo</a>
           <a href="#problemas">Si algo falla</a>
+          <a href="#mac-linux">Linux y macOS</a>
         </nav>
       </div>
     </header>
@@ -48,7 +49,7 @@
             <li><a href="#usar">Úsalo</a></li>
             <li><a href="#despues">Actualizar, desinstalar y tus datos</a></li>
             <li><a href="#problemas">Si algo falla</a></li>
-            <li><a href="#mac-linux">macOS, Linux y el zip</a></li>
+            <li><a href="#mac-linux">Linux (.deb) y macOS (zip)</a></li>
           </ol>
         </nav>
       </section>
@@ -60,7 +61,7 @@
           <li>Internet para descargar y para ver carreras</li>
           <li>Unos 5 minutos</li>
         </ul>
-        <p class="sub">No necesitas instalar Python, ni permisos de administrador, ni crear cuenta o dar ninguna clave. Todo se queda en tu ordenador. ¿Usas Mac o Linux, o prefieres el zip? Ve a <a href="#mac-linux">la sección del final</a>.</p>
+        <p class="sub">No necesitas instalar Python, ni permisos de administrador, ni crear cuenta o dar ninguna clave. Todo se queda en tu ordenador. ¿Usas Linux o Mac, o prefieres el zip? Ve a <a href="#mac-linux">la sección del final</a>.</p>
       </section>
 
       <section class="wrap guide-sec" id="pasos" aria-labelledby="h-pasos">
@@ -122,7 +123,7 @@
 
       <section class="wrap guide-sec" id="problemas" aria-labelledby="h-problemas">
         <h2 id="h-problemas">Si algo falla</h2>
-        <p class="sub">Busca en la columna de la izquierda lo que ves en pantalla. Esta tabla es para el instalador; si usas el zip, mira <a href="#mac-linux">la última sección</a>.</p>
+        <p class="sub">Busca en la columna de la izquierda lo que ves en pantalla. Esta tabla es para el instalador de Windows; si usas Linux o el zip, mira <a href="#mac-linux">la última sección</a>.</p>
         <table class="guide-table">
           <thead><tr><th scope="col">Si ves esto</th><th scope="col">Haz esto</th></tr></thead>
           <tbody>
@@ -138,13 +139,30 @@
       </section>
 
       <section class="wrap guide-end" id="mac-linux" aria-labelledby="h-mac">
-        <h2 id="h-mac">macOS, Linux y el zip</h2>
-        <p>Si usas Mac o Linux, o prefieres no instalar nada, hay un zip en <a href="https://github.com/Hugororo2003/pitwall/releases/latest" rel="noopener">la última versión</a> (el archivo <code class="mono">pitwall-vX.Y.Z.zip</code>, no <span class="ui">Source code</span>). Necesitas Python 3.11 o superior. Extrae el zip, abre un terminal dentro de la carpeta <code class="mono">pitwall</code> y escribe:</p>
+        <h2 id="h-mac">Linux y macOS</h2>
+        <h3 id="linux">Linux (paquete .deb)</h3>
+        <p>Funciona en Ubuntu 22.04 o posterior, Debian 12 o posterior y Linux Mint 21 o posterior (y derivadas), de 64 bits. No necesitas Python.</p>
+        <ol class="inner">
+          <li>Descarga el paquete: <a class="btn-dl" href="https://github.com/Hugororo2003/pitwall/releases/latest/download/pitwall-linux-amd64.deb" rel="noopener">Descargar para Linux</a> (<code class="mono">pitwall-linux-amd64.deb</code>).</li>
+          <li>Haz doble clic en el archivo: se abre el centro de software. Pulsa <span class="ui">Instalar</span> y escribe tu contraseña si te la pide. Si prefieres el terminal, desde la carpeta Descargas escribe <code class="mono">sudo apt install ./pitwall-linux-amd64.deb</code>.</li>
+          <li>Abre <strong>pitwall</strong> desde el menú de aplicaciones. Se abre en tu navegador.</li>
+        </ol>
+        <p class="small muted">Para pararlo, cierra la pestaña del panel: pitwall se cierra solo unos 2 minutos después. Si lo abres otra vez mientras ya está en marcha, solo abre el panel. Tus datos están en <code class="mono">~/.local/share/pitwall</code> y se conservan al desinstalar. Para desinstalarlo, usa el centro de software o <code class="mono">sudo apt remove pitwall</code>.</p>
+        <table class="guide-table">
+          <thead><tr><th scope="col">Si ves esto</th><th scope="col">Haz esto</th></tr></thead>
+          <tbody>
+            <tr><td>No se abre el navegador</td><td>Escribe <code>http://127.0.0.1:8000</code> en la barra de direcciones. Si lanzaste <code>pitwall</code> desde un terminal, mira el puerto que imprime por si no es el 8000.</td></tr>
+            <tr><td>Abres pitwall y no pasa nada</td><td>Mira el archivo <code>~/.local/share/pitwall/logs/pitwall.log</code>. <a href="https://github.com/Hugororo2003/pitwall/issues/new/choose" rel="noopener">Abre una incidencia</a> y pega las últimas líneas.</td></tr>
+            <tr><td>El centro de software no puede instalar el paquete, o tu distribución es muy antigua</td><td>El paquete necesita Ubuntu 22.04, Debian 12 o Mint 21 (o más nuevos). En otra distribución, usa el zip de abajo.</td></tr>
+          </tbody>
+        </table>
+        <h3 id="macos">macOS y el zip</h3>
+        <p>Si usas Mac, o prefieres no instalar nada, hay un zip en <a href="https://github.com/Hugororo2003/pitwall/releases/latest" rel="noopener">la última versión</a> (el archivo <code class="mono">pitwall-vX.Y.Z.zip</code>, no <span class="ui">Source code</span>). Necesitas Python 3.11 o superior. Extrae el zip, abre un terminal dentro de la carpeta <code class="mono">pitwall</code> y escribe:</p>
         <pre class="console" tabindex="0">chmod +x iniciar.sh
 ./iniciar.sh</pre>
         <p class="small muted">El primer comando (<code class="mono">chmod +x</code>) solo hace falta la primera vez: da permiso al archivo para ejecutarse. La primera vez tarda un par de minutos en preparar todo y se abre en tu navegador, en <code class="mono">http://127.0.0.1:8000</code>. Para pararlo, pulsa <kbd>Ctrl</kbd> + <kbd>C</kbd> en el terminal.</p>
         <p>En Windows, el zip se usa con <code class="mono">iniciar.bat</code>: extráelo entero (clic derecho &gt; <span class="ui">Extraer todo…</span>, no lo abras desde dentro del zip) y haz doble clic en ese archivo. Deja abierta la ventana negra mientras uses pitwall.</p>
-        <h3>Si algo falla con el zip</h3>
+        <h4>Si algo falla con el zip</h4>
         <table class="guide-table">
           <thead><tr><th scope="col">Si ves esto</th><th scope="col">Haz esto</th></tr></thead>
           <tbody>
