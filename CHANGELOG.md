@@ -5,6 +5,13 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [Versionado semántico](https://semver.org/lang/es/).
 
+## [0.1.5] - 2026-12-05
+
+### Corregido
+
+- En Windows, el servidor podía dejar de responder si el navegador cortaba conexiones de golpe. Ahora usa un modo de red más estable.
+- Ya no aparece en la ventana negra el aviso «ConnectionResetError [WinError 10054]» al recargar o cerrar el panel.
+
 ## [0.1.4] - 2026-12-05
 
 ### Corregido
@@ -71,6 +78,7 @@ y el proyecto usa [Versionado semántico](https://semver.org/lang/es/).
 
 - Bandera a cuadros al terminar la carrera.
 
+[0.1.5]: https://github.com/Hugororo2003/pitwall/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/Hugororo2003/pitwall/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/Hugororo2003/pitwall/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Hugororo2003/pitwall/compare/v0.1.1...v0.1.2
