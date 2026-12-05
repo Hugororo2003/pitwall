@@ -114,9 +114,9 @@ class OpenF1ReplaySource:
     def load(self) -> list:
         if self._events is None:
             key = self.session["session_key"]
+            if "date_start" not in self.session:  # only the key was given: look it up (cached)
+                self.session = self.client.session_info(key)
             data = self.client.fetch_session(key)
-            if "date_start" not in self.session:  # only the key was given: look it up
-                self.session = self.client._get("sessions", {"session_key": key})[0]
             self._events = convert_session(self.session, data)
         return self._events
 

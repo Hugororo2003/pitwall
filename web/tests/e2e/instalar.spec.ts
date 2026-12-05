@@ -19,7 +19,8 @@ test('contenido: pasos, enlace a la última versión y tabla de problemas', asyn
   await page.goto('/instalar.html');
   await expect(page.locator('ol.steps.guide > li')).toHaveCount(7);
   await expect(page.locator('a[href="https://github.com/Hugororo2003/pitwall/releases/latest"]').first()).toBeVisible();
-  await expect(page.locator('#problemas tbody tr')).toHaveCount(7);
+  await expect(page.locator('#problemas tbody tr')).toHaveCount(8);
+  await expect(page.locator('#problemas')).toContainText('sesión de F1 en directo');
   await expect(page.locator('#mac-linux')).toContainText('./iniciar.sh');
   await expect(page.locator('a[href="https://github.com/Hugororo2003/pitwall/issues/new/choose"]')).toBeVisible();
 });

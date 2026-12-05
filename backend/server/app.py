@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from ..feed import events as ev
+from ..feed.openf1 import LIVE_LOCK_MESSAGE, OpenF1LiveLock
 from ..feed.replay import parse_speed
 from .live import register_live_routes
 from .session import SessionError, SessionManager
@@ -58,6 +59,8 @@ def create_app(loader: Optional[Callable[[StartRequest], Sequence[ev.FeedEvent]]
     def sessions(year: int = Query(..., ge=2018, le=2100)):
         try:
             return list_races(year)
+        except OpenF1LiveLock:
+            raise HTTPException(503, LIVE_LOCK_MESSAGE)
         except Exception as exc:
             raise HTTPException(502, f"OpenF1 sessions lookup failed: {exc}")
 
@@ -80,6 +83,8 @@ def create_app(loader: Optional[Callable[[StartRequest], Sequence[ev.FeedEvent]]
             raise HTTPException(422, "speed must be > 0")
         try:
             events = await asyncio.to_thread(manager.loader, req)  # first run downloads data
+        except OpenF1LiveLock:
+            raise HTTPException(503, LIVE_LOCK_MESSAGE)
         except LookupError as exc:
             raise HTTPException(404, str(exc))
         except Exception as exc:

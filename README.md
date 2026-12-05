@@ -154,6 +154,7 @@ CI y releases (GitHub Actions):
 ## Limitaciones conocidas
 
 - El modo directo está probado poco con sesiones reales. Funciona contra el feed público, pero conviene tomarlo como versión temprana.
+- Durante una sesión de F1 en directo, OpenF1 no deja descargar repeticiones nuevas hasta que termina. Las carreras que ya habías visto siguen funcionando y el modo directo también.
 - Los datos de telemetría del coche (`CarData`) y la posición GPS (`Position`) requieren F1 TV, así que no se usan.
 - Al entrar a mitad de sesión solo se recupera el estado actual: el historial de vueltas no está disponible y los números de vuelta de las paradas anteriores aparecen como desconocidos.
 - Algunos avisos todavía se están calibrando.

@@ -17,6 +17,20 @@ ENDPOINTS = ("drivers", "laps", "stints", "pit", "position", "intervals", "race_
 _DROP = {"laps": ("segments_sector_1", "segments_sector_2", "segments_sector_3")}
 
 
+LIVE_LOCK_MESSAGE = (
+    "Hay una sesión de F1 en directo y OpenF1 bloquea las repeticiones hasta que termine. "
+    "Las carreras que ya hayas visto antes siguen funcionando y el modo Directo sí funciona. "
+    "Vuelve a probar cuando acabe la sesión."
+)
+
+
+class OpenF1LiveLock(RuntimeError):
+    """OpenF1 refuses unauthenticated requests while a session is live."""
+
+    def __init__(self, message: str = LIVE_LOCK_MESSAGE) -> None:
+        super().__init__(message)
+
+
 class Throttle:
     """Sliding window: at most `per_second` req/s and `per_minute` req/min."""
 
@@ -40,10 +54,11 @@ class Throttle:
 
 
 class OpenF1Client:
-    def __init__(self, cache_dir: Optional[Path] = None, throttle: Optional[Throttle] = None) -> None:
+    def __init__(self, cache_dir: Optional[Path] = None, throttle: Optional[Throttle] = None,
+                 http: Optional[httpx.Client] = None) -> None:
         self.cache_dir = Path(cache_dir) if cache_dir else DEFAULT_CACHE_DIR
         self.throttle = throttle or Throttle()
-        self._http = httpx.Client(timeout=60, headers={"User-Agent": "personal-f1-engineer/0.1"})
+        self._http = http or httpx.Client(timeout=60, headers={"User-Agent": "personal-f1-engineer/0.1"})
 
     def _get(self, endpoint: str, params: dict) -> list:
         for attempt in range(5):
@@ -52,9 +67,32 @@ class OpenF1Client:
             if r.status_code == 429:
                 time.sleep(5 * (attempt + 1))
                 continue
+            if r.status_code in (401, 403):
+                raise OpenF1LiveLock()
             r.raise_for_status()
             return r.json()
         raise RuntimeError(f"OpenF1 rate limited too long on {endpoint}")
+
+    def session_info(self, session_key: int) -> dict:
+        """Session row for a key, from cache when possible (no HTTP for known sessions)."""
+        d = self.cache_dir / "openf1" / str(session_key)
+        f = d / "session.json"
+        if f.exists():
+            return json.loads(f.read_text(encoding="utf-8"))
+        row = None
+        for lst in sorted((self.cache_dir / "openf1").glob("sessions_*.json")):
+            try:
+                rows = json.loads(lst.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            row = next((s for s in rows if str(s.get("session_key")) == str(session_key)), None)
+            if row:
+                break
+        if row is None:
+            row = self._get("sessions", {"session_key": session_key})[0]
+        d.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(row), encoding="utf-8")
+        return row
 
     def find_session(self, year: int, session_name: str = "Race", country: Optional[str] = None,
                      meeting: Optional[str] = None) -> dict:
