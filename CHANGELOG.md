@@ -5,6 +5,24 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [Versionado semántico](https://semver.org/lang/es/).
 
+## [0.2.0] - 2026-12-05
+
+### Añadido
+
+- Instalador para Windows (`pitwall-setup.exe`): se instala sin permisos de administrador y sin tener Python, con acceso en el menú Inicio y en el escritorio.
+- pitwall se abre en su propia ventana, sin navegador ni ventana negra. Necesita Microsoft Edge WebView2; el instalador avisa si falta.
+- Si abres pitwall estando ya abierto, se trae al frente la ventana que ya había.
+- Registro de actividad en `%LOCALAPPDATA%\pitwall\logs\pitwall.log` para ayudar a resolver problemas.
+- Paquete para Linux (`pitwall-linux-amd64.deb`, Ubuntu 22.04+, Debian 12+, Mint 21+): aparece en el menú de aplicaciones, abre el panel en el navegador y se cierra solo al cerrar la pestaña.
+- Enlaces de descarga que siempre apuntan a la última versión del instalador y del paquete de Linux.
+
+### Cambiado
+
+- Con el instalador, las carreras descargadas, las grabaciones y las preferencias se guardan en `%LOCALAPPDATA%\pitwall` y se conservan al actualizar o desinstalar.
+- La web, la guía de instalación y el README explican primero el instalador. El zip con `iniciar.bat` / `iniciar.sh` sigue disponible para macOS y uso avanzado.
+- Las releases incluyen el instalador de Windows y el paquete de Linux además del zip.
+- En la app de escritorio no hay notificaciones del sistema; los avisos con sonido y voz de radio funcionan igual.
+
 ## [0.1.5] - 2026-12-05
 
 ### Corregido
@@ -78,6 +96,7 @@ y el proyecto usa [Versionado semántico](https://semver.org/lang/es/).
 
 - Bandera a cuadros al terminar la carrera.
 
+[0.2.0]: https://github.com/Hugororo2003/pitwall/compare/v0.1.5...v0.2.0
 [0.1.5]: https://github.com/Hugororo2003/pitwall/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/Hugororo2003/pitwall/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/Hugororo2003/pitwall/compare/v0.1.2...v0.1.3
